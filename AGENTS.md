@@ -15,7 +15,7 @@ skills/<skill-name>/SKILL.md          # skill 入口，必有
 skills/<skill-name>/references/*.md   # 按主题拆的细则，可选
 ```
 
-skill 名 = 目录名，全小写连字符。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`。
+skill 名 = 目录名，全小写连字符。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`。
 
 ## skill 的编写约定（跨文件才能看出来的部分）
 
