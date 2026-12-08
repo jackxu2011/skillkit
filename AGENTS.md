@@ -15,7 +15,7 @@ skills/<skill-name>/SKILL.md          # skill 入口，必有
 skills/<skill-name>/references/*.md   # 按主题拆的细则，可选
 ```
 
-skill 名 = 目录名，全小写连字符。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`。
+skill 名 = 目录名，全小写连字符。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`。
 
 ## skill 的编写约定（跨文件才能看出来的部分）
 
@@ -39,9 +39,9 @@ skill 名 = 目录名，全小写连字符。当前 skill：`database-design-sta
 
 **`metadata.version` 现阶段统一保持 `1.0.0`，不要改**——等第一次正式推送（push）之后，才开始按 SemVer bump（`fix` → patch、`feat` → minor、破坏性变更 → major）。在此之前改动 skill 内容也保持 `1.0.0`。
 
-### 与其它 skill 的边界表
+### 与其它 skill 的边界说明
 
-每个 SKILL.md 末尾有「与其它 skill 的边界」两列表，写明本 skill 管什么、哪些相邻主题交给别的 skill。**新增 skill 或扩写现有 skill 的职责时必须更新这张表**，避免职责重叠。
+**只有两个 skill 之间存在真实的职责重叠或易混淆的边界时才写**：在相关 SKILL.md 末尾用「与其它 skill 的边界」两列表写明这件事归谁；没有边界问题的 skill 不写这张表。新增 skill 或扩写职责时，只有真实侵入了某个现有 skill 的领地，才回头更新对方的说明。
 
 引用规则：指向**本仓库内**的 skill 用 skill 名（如 `database-design-standards`）；指向**本仓库外**的 skill 用主题表述（如「API 契约类 skill」「Java 编码规范类 skill」），不要硬编码外部 skill 名——外部 skill 不随本仓库分发，写死名会让引用悬空。
 
@@ -55,5 +55,5 @@ skill 名 = 目录名，全小写连字符。当前 skill：`database-design-sta
 - frontmatter 的 `name` 与目录名一致
 - SKILL.md 里每个 `references/*.md` 链接真实存在，锚点（`#章节名`）能对上
 - 硬约束 / 自检清单 / references 三处说法一致
-- 边界表覆盖了本次改动涉及的相邻 skill
+- 与相邻 skill 有真实边界重叠的，边界说明已写清归属（无重叠不写表）
 - `metadata.version` 仍是 `1.0.0`（第一次正式推送前不 bump）
