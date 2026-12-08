@@ -1,7 +1,7 @@
 ---
 name: git-commit
-description: 创建符合 Conventional Commits 规范的 git commit（可选 push），自动分析 git diff 生成 message。参数给的是「要提交什么」的意图，由 AI 组织成规范 message，不原样当 message 用。意图识别优先级：$ARGUMENTS > staged 文件 > 同意图的 unstaged/untracked。大模块/长任务收尾调用前，先自己提炼一句提交意图再调用本技能。不追加 AI Co-Authored-By。Use when 用户表达提交/commit 意图（含对"是否提交"的任何肯定答复）；同一请求含 push/推 等推送词时 commit 后追加 git push。单独 push 不触发本技能。
-allowed-tools: Bash(git status *) Bash(git add *) Bash(git commit *) Bash(git diff *) Bash(git push *) Bash(git rev-parse *) Bash(git -C * status *) Bash(git -C * add *) Bash(git -C * commit *) Bash(git -C * diff *) Bash(git -C * push *) Bash(git -C * rev-parse *) AskUserQuestion
+description: 创建符合 Conventional Commits 规范的 git commit（可选 push），自动分析 git diff 生成 message。参数给的是「要提交什么」的意图，由 AI 组织成规范 message，不原样当 message 用。意图识别优先级：$ARGUMENTS > staged 文件；两者皆无时才从 unstaged/untracked 反推意图且必须先经用户确认。大模块/长任务收尾调用前，先自己提炼一句提交意图再调用本技能。不主动追加 AI Co-Authored-By。Use when 用户表达提交/commit 意图（含对"是否提交"的任何肯定答复）；同一请求含 push/推 等推送词时 commit 后追加 git push。单独 push 不触发本技能。
+allowed-tools: Bash(git status *) Bash(git add *) Bash(git commit *) Bash(git diff *) Bash(git diff) Bash(git push *) Bash(git push) Bash(git rev-parse *) Bash(git -C * status *) Bash(git -C * add *) Bash(git -C * commit *) Bash(git -C * diff *) Bash(git -C * diff) Bash(git -C * push *) Bash(git -C * push) Bash(git -C * rev-parse *) AskUserQuestion
 model: sonnet
 argument-hint: "<optional: 本次提交的内容/意图>"
 metadata:
@@ -12,12 +12,12 @@ Create a git commit.
 
 ## AI Attribution 由工具配置决定
 
-加不加 AI 署名 **由工具配置决定，不由你决定**。你既不加、也不删：
+加不加 AI 署名 **默认由工具配置决定**。默认既不加、也不删：
 
 - 不要写 `Co-Authored-By: Claude ...`、`Generated with Claude Code`、`sessionUrl` 链接，或任何形式的 AI 联合作者 / 来源
   trailer
 - 不要改写或删除 message 里已有的 trailer——那可能是模板或协作者写的真署名
-- **例外**：仅当用户 **显式要求**（如明确说出"加上 Claude Co-Authored-By"）时才追加
+- **例外**：仅当用户 **显式要求**（如明确说出"加上 Claude Co-Authored-By"）时才追加；项目规则（CLAUDE.md / AGENTS.md）明确禁止署名时从项目规则，用户显式要求也不加
 - **适用范围**：所有 `git commit` 操作
 
 ## worktree 模式：所有 git 命令必须带 `-C`
@@ -63,7 +63,7 @@ Create a git commit.
 
 6. **组织 commit message**：意图和 diff **都是输入，都不是成品**
   - `$ARGUMENTS` 给语义与范围，`git diff --staged`（无 staged 时用 `git diff`）给事实
-  - 按上面的 Commit Message Format 重新组织—— **严禁把 `$ARGUMENTS` 原样塞进 `git commit -m`**
+  - 按下方 Commit Message Format 节重新组织—— **严禁把 `$ARGUMENTS` 原样塞进 `git commit -m`**
   - 两者对不上时以 diff 为准，并向用户说明你改了什么
   - **写完回头核一遍**：把 message 与 `git diff --staged` 的实际内容逐条对上（type / scope / 描述主体 / 是否
     breaking）。对不上就 **改 message**；只有当发现是文件取舍错了，才回步骤 3 改范围
