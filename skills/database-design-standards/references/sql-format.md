@@ -1,6 +1,6 @@
 # SQL 编写规范详解
 
-需要缩进风格、空格换行、CREATE TABLE 排版、`SELECT *` 例外的完整示例时加载。
+需要缩进风格、空格换行、CREATE TABLE 排版、`SELECT *` 禁令的完整示例时加载。
 
 **适用范围**：会话中编写或评审的一切 SQL 文本——MyBatis XML、注解 SQL（`@Select` 等）、Flyway 迁移脚本、临时查询 SQL，不限于建表 DDL。
 

@@ -21,7 +21,7 @@
 > - **SQL Server 的 `TINYINT` 是无符号 0–255**，存不了负数；需要 -1 之类哨兵值时改用 `SMALLINT`
 > - 达梦 / H2 / MySQL 有原生 `TINYINT`
 >
-> 存 0/1 或小状态码的字段，逻辑类型写 `tinyint`，按上表换算。
+> **多值**小状态码（0/1/2/3…）的字段，逻辑类型写 `tinyint`；**0/1 布尔语义**（`removed` 及各类状态位）写 `boolean`（见 §2），都按上表换算。
 
 > 上表之外的库（GaussDB、OceanBase、openGauss、KingbaseES…）按各自方言查手册换算，**不要照抄 MySQL 列**。
 
@@ -38,7 +38,7 @@
 ```sql
 -- ✓ 所有库通用
 UPDATE wo_workorder SET removed = 1 WHERE id = 1001;
-SELECT * FROM wo_workorder WHERE removed = 0;
+SELECT id FROM wo_workorder WHERE removed = 0;
 ```
 
 **为什么定死 0/1 而不是原生 `BOOLEAN`**：
@@ -161,4 +161,4 @@ CREATE TABLE wo_workorder
 
 `id` 换成 ULID / UUID 时：类型改成 `VARCHAR(36)` / `VARCHAR2(36)`，去掉 `AUTO_INCREMENT` / `IDENTITY`，`created_by` 等关联字段跟着同类型。
 
-排版（关键字大写、2 空格缩进、不等号对齐等）见 [sql-format.md](sql-format.md)，本文件只管类型怎么换算。
+排版（关键字大写、2 空格缩进、多行关键字右对齐等）见 [sql-format.md](sql-format.md)，本文件只管类型怎么换算。
