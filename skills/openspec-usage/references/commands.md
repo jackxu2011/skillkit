@@ -46,7 +46,7 @@ openspec init --tools claude --scope project
 
 **默认是交互式的**，会问装哪些工具、装到哪里；脚本里用 `--tools` + `--scope` 直接给值，并设 `OPEN_SPEC_INTERACTIVE=0`。
 
-> 装完提示的入口名以 **init 实际输出**为准（当前是 `openspec-propose` 这类技能名）。**v1.x 的 `/opsx:propose` 已随 v2.0 移除**，别照旧文档找 `.claude/commands/opsx/`。
+> 装完提示的入口名以 **init 实际输出**为准（`openspec-propose` 这类技能名），别去找 `.claude/commands/opsx/`——没有斜杠命令。
 
 ## update 刷新工具生成文件
 
@@ -60,7 +60,7 @@ openspec update --force     # 真的写
 | `--dry-run` | 只打印变更计划，不动磁盘；配 `--json` 出机器可读清单 |
 | `--force` | 即使"已是最新"也强制刷新 |
 
-**跨大版本升级必走 dry-run**：1.x → 2.x 会 `delete` 掉斜杠命令文件、把 `.claude/skills/openspec-*` 真身改成指向 `.agents/skills/` 的符号链接。**你改过的文件会被保留并列出，没改过的会被清理**——先看清单再决定。Windows 未开符号链接权限时，clone 下来 `.claude/skills/` 可能不可用，CI 上用 `--scope project` + 真身目录规避。
+**升级必走 dry-run**：**`--force` 会覆盖你改过的技能文件**（2.3.0 实测：本地改动丢失，dry-run 只列会动的文件、不标注哪些被你改过）——改过的文件先备份或提交，再看清单决定。Windows 未开符号链接权限时，clone 下来 `.claude/skills/` 可能不可用，CI 上用 `--scope project` + 真身目录规避。
 
 ## install 与 version
 
@@ -136,14 +136,14 @@ openspec schemas              # 可用 workflow schema
 openspec validate add-user-auth          # 校验单个变更
 openspec validate --all                  # 变更 + 规范全量
 openspec validate --specs --strict       # 主规范 + 严格模式
-openspec validate --archived             # 归档过的变更 tasks 是否全勾
+openspec validate --archived             # 稽核 archive/ 里已归档变更的 tasks 完成度（CI / pre-commit 用）
 openspec validate --json --report findings
 ```
 
 | 参数 | 说明 |
 |---|---|
 | `--all` / `--changes` / `--specs` | 校验范围 |
-| `--archived` | 专门查归档变更的 tasks 完成度，**归档前必跑** |
+| `--archived` | 稽核 archive/ 里**已归档**变更的 tasks 完成度（官方定位 pre-commit lint），**不是归档前门禁** |
 | `--strict` | 严格模式，多报 best-practice 级问题 |
 | `--type change\|spec` | 名字歧义时指定类型 |
 | `--report full\|findings` | 配 `--json` 控制报告详略 |
@@ -215,7 +215,7 @@ openspec archive add-user-auth -y --json
 | `--skip-specs` | 跳过主规范合并（基建 / 工具 / 纯文档变更用） |
 | `--no-validate` | 跳过校验（**不推荐**，需确认） |
 
-归档会把变更里的 Delta 合并进 `openspec/specs/`，并把变更目录移进 `openspec/changes/archive/`。**先 `openspec validate --archived`**。
+归档会把变更里的 Delta 合并进 `openspec/specs/`，并把变更目录移进 `openspec/changes/archive/`。**归档前 `openspec validate <name>` 无 ERROR、tasks 全勾**（archive 默认也校验，`--no-validate` 不推荐）。
 
 ## context 与 doctor
 

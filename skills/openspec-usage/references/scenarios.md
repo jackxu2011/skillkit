@@ -11,7 +11,7 @@
 3. **`openspec status --change <name>`**，照 `Next:` 补齐没生成的 artifact
 4. **`openspec validate <name>`** 必须无 ERROR
 5. **apply 入口**按 `tasks.md` 逐条实现，`- [x]` 勾进度
-6. **`openspec validate --archived`** → **`openspec archive <name>`**
+6. **`openspec validate <name>` 无 ERROR、tasks 全勾** → **`openspec archive <name>`**
 
 **卡住**：validate 报解析类错误 → [validate 报错排查](#validate-报错排查)；apply 报 `Missing artifacts` → 回第 3 步看 status。
 
@@ -100,7 +100,7 @@ openspec validate --archived
 
 - **必须设 `OPEN_SPEC_INTERACTIVE=0`**，否则 `update` 的 scope 提问等交互会卡死流水线
 - `--json` 给机器判定，`--report findings` 只留问题清单
-- 归档门禁用 `openspec validate --archived`（查归档变更 tasks 是否全勾）
+- `openspec validate --archived` 稽核归档目录里已归档变更的 tasks 完成度（pre-commit lint）；归档门禁是 `openspec validate <name>` 无 ERROR + tasks 全勾
 - 并发调 `--concurrency <n>` 或 `OPENSPEC_CONCURRENCY`
 
 ## AI 不遵循规范怎么办
@@ -134,20 +134,16 @@ openspec instructions specs --change <name>        # 官方格式指引
 
 **常见根因排序**（按命中频率）：文件放错目录 → 段落头不对 → 需求条目标题不合规 → 缺场景块 → 场景步骤没被识别。
 
-## 升级 OpenSpec（含 1.x → 2.x）
+## 升级 OpenSpec
 
-**判断**：`openspec version --check` 提示有新版，或工作流入口找不到了。
+**判断**：`openspec version --check` 提示有新版，或工作流入口找不到了。**版本还是 1.x 的必须先升 2.x**——本技能不支持 1.x 用法，先 `npm install -g @fission-ai/openspec@latest` 再走下面的刷新。
 
 ```bash
 openspec update --dry-run     # 先看会改哪些文件
 openspec update --force       # 确认后应用
 ```
 
-| 跨越版本 | 会发生什么 | 你要做什么 |
-|---|---|---|
-| 小版本 | 技能文件刷新 | 看 dry-run 清单即可 |
-| 1.x → 2.x | **斜杠命令文件被删**、技能真身变符号链接 | 改过的工作流文件会被保留并列出，逐个确认；文档里的 `/opsx:xxx` 改成技能名或自然语言 |
-| npm 安装 | Node 门槛升到 ≥ 22.20.0 | 不满足就改用 `openspec install` 装独立二进制 |
+**`--force` 会覆盖你改过的技能文件**（2.x 实测）——先备份或提交，再看 dry-run 清单确认。npm 安装要求 Node ≥ 22.20.0，不满足改用 `openspec install` 装独立二进制。
 
 **两个坑**：
 
