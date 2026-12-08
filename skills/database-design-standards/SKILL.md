@@ -1,13 +1,13 @@
 ---
 name: database-design-standards
-description: 数据库设计规范：库/表/字段/索引/约束命名、SQL 脚本格式化（关键字大写/缩进）、表结构设计（统一字段、默认不建物理外键）、字符集、数仓分层。Use when 写或评审 DDL/SQL（含 MyBatis XML、Flyway 迁移脚本）、设计表结构、命名表/字段/索引。
+description: 数据库设计规范：库/表/字段/索引/约束命名、SQL 脚本格式化（关键字大写/缩进）、表结构设计（统一字段、默认不建物理外键）、字符集、数仓分层、变更脚本版本号（主.次跟随主应用）。Use when 写或评审 DDL/SQL（含 MyBatis XML、Flyway 迁移脚本）、设计表结构、命名表/字段/索引、给数据库变更脚本定版本号。
 metadata:
   version: "1.0.0"
 ---
 
 # 数据库设计规范 (Database Design Standards)
 
-**作用范围**：本规范管命名、SQL 格式、字符集、统一字段、外键约束策略、数仓分层；**不管**业务字段的类型选择（VARCHAR/TEXT/BIGINT 等）和数据建模（范式/分库分表）。
+**作用范围**：本规范管命名、SQL 格式、字符集、统一字段、外键约束策略、数仓分层、变更脚本版本号；**不管**业务字段的类型选择（VARCHAR/TEXT/BIGINT 等）和数据建模（范式/分库分表）。
 
 **唯一例外**：统一字段（`id` / `created_at` / `removed` / `version` 等）必须全库一致，所以它们的**逻辑类型 + 各物理库映射**在本规范内 → [references/type-mapping.md](references/type-mapping.md)。业务字段的类型仍然不管。
 
@@ -26,6 +26,7 @@ SKILL.md 只放**硬约束 + 取名 5 步 + 自检清单 + 索引**，细则按�
 - **`id` 的类型先定生成策略再落**：自增 / 雪花数值是 `bigint`，ULID / UUID / 字符串型雪花是 `varchar(36)`，同批表必须统一；用雪花 / ULID / UUID 时不加自增 → [references/type-mapping.md](references/type-mapping.md)
 - **`boolean`（`removed` 及各类状态位）新表一律存 0/1**（0=未删除 / 未启用，1=已删除 / 已启用），**不用库的原生 `BOOLEAN`**（历史表已是原生 `BOOLEAN` 的可保留，字面量随物理类型，见 type-mapping.md 例外）；DML 一律写 `removed = 0` / `removed = 1`。ORM 侧必须让 `Boolean` 映射到 0/1（`hibernate.type.preferred_boolean_jdbc_type: TINYINT`），否则 schema 校验报 `found [tinyint], but expecting [bit]` → [references/type-mapping.md](references/type-mapping.md)
 - SQL 文本：关键字大写、2 空格缩进（多行语句关键字右对齐，见 sql-format.md）、禁 `SELECT *`、`INSERT` 必须指定字段名
+- **变更脚本版本号跟随主应用**：`V<主>.<次>.<修订>__<描述>.sql` 的主.次与主应用当前版本一致，新脚本只递增第三位（主应用 2.3.x：`V2.3.1` → `V2.3.2` ✓，`V2.4.1` ✗）
 - 字符集统一 UTF-8，MySQL 用 `utf8mb4`
 
 ## Quick Start：命名一张表的 5 步
@@ -51,6 +52,7 @@ SKILL.md 只放**硬约束 + 取名 5 步 + 自检清单 + 索引**，细则按�
 - [ ] 每个关联字段都被索引覆盖：单独 `i_<表名>_<字段>`，**或**在某个联合索引里当**最左前导列**（只在非前导位置 = 没覆盖）；已有 `uk_` 唯一键或复合主键打头也算覆盖，勿重复建——默认不建物理外键，索引是 JOIN 性能的唯一保障
 - [ ] 索引/约束名未超目标库上限（MySQL 64、PgSQL 63）：超长时**先缩表名段，再缩字段名段，最后才砍段**，每个单词**缩到 2–4 字符**且全项目一致，**表名段保留**、无随机后缀
 - [ ] SQL 文本：关键字大写、2 空格缩进（多行语句关键字右对齐）、无 `SELECT *`、`INSERT` 指定字段名
+- [ ] 变更脚本版本号主.次与主应用当前版本一致，本周期内新增脚本只递增第三位
 - [ ] 统一字段的类型已按**目标物理库**换算（不是照抄逻辑类型，**更不是照抄 MySQL 的 `TINYINT`**）→ [references/type-mapping.md](references/type-mapping.md)
 - [ ] `id` 已按生成策略定类型且同批表一致（自增/雪花数值 `bigint`，ULID/UUID `varchar(36)`），关联字段 `<引用表功能点>_id` 与被引用主键同类型
 - [ ] 新表 `boolean` 字段一律存 0/1，DML 写 `0`/`1` 而非 `FALSE`/`TRUE`（历史原生 `BOOLEAN` 表字面量随物理类型）；ORM 已配 `preferred_boolean_jdbc_type: TINYINT`（或逐字段 `@Convert(NumericBooleanConverter.class)`）
@@ -70,6 +72,6 @@ SKILL.md 只放**硬约束 + 取名 5 步 + 自检清单 + 索引**，细则按�
 
 | 这个 skill | 留给别的 skill |
 |---|---|
-| 表/字段/索引怎么命名、DDL 怎么写 | 脚本文件放哪个目录、Flyway `V__` / `R__` 命名 → 项目目录与包结构类 skill |
+| 表/字段/索引怎么命名、DDL 怎么写、变更脚本版本号怎么递增 | 脚本文件放哪个目录、Flyway `V__` / `R__` 的命名**格式** → 项目目录与包结构类 skill |
 | SQL 文本的书写格式 | Java 侧 ORM/Entity 写法 → Java 编码规范类 skill；Entity 字段映射注解 → 后端框架类 skill |
 | 索引/外键怎么建、统一字段怎么配 | 索引失效、逻辑删除 + 唯一索引冲突等**运行时症状** → 运行时陷阱排查类 skill |
