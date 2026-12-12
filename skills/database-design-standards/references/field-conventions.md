@@ -46,7 +46,7 @@
 - 人员字段统一 `_by` 后缀（`created_by` / `updated_by` / `approved_by`）
 - 软删除字段固定叫 `removed`，`boolean` 存 0/1（0=未删除 / 1=已删除），DML 一律写 `removed = 0` / `removed = 1`。不要用 `is_deleted` / `deleted` / `del_flag`，也**不要**用库的原生 `BOOLEAN`。各库物理类型见 [type-mapping.md](type-mapping.md)
 - 乐观锁字段固定叫 `version`，逻辑类型 `int` 默认 0，不要用 `ver` / `revision` / `lock_version` / `opt_lock`（MyBatis-Plus / JPA `@Version` 的事实约定）。如果表本身有**业务版本**语义（文档版本、模板版本等），业务版本改名 `revision` / `<entity>_version`（如 `doc_version`、`template_version`），`version` 留给乐观锁
-- 排序字段固定叫 `sort_order`，逻辑类型 `int` 默认 0，升序，不要用 `order` / `sort` / `seq` / `display_order`（`order` 是 SQL 关键字，`sort` 在部分 ORM/方言里也有歧义）
+- 排序字段固定叫 `sort_order`，逻辑类型 `int` 默认 0，升序，不要用 `order` / `sort` / `seq` / `display_order`（`order` 六库全部保留，**只有 `sort_order` 这种整体不是关键字的复合名才安全**；`sort` 在部分 ORM/方言里另有歧义 → 保留字口径见 [reserved-words.md](reserved-words.md)）
 - 布尔/状态标记统一 `boolean` **存 0/1**（`TINYINT` / `SMALLINT` / `NUMBER(1)`），**不要**用库的原生 `BOOLEAN`，也**不要**用 MySQL `ENUM` 类型（修改困难、移植性差）。ORM 侧必须显式声明 0/1 转换，否则 Hibernate 类型检查报错 → [type-mapping.md](type-mapping.md)
 
 > **注**：如果项目有特殊规定（如历史表已用 `del_flag`、业务方约定字段命名等），按项目规定走；新表/新字段遵循上述规范。
