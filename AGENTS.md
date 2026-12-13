@@ -13,6 +13,7 @@
 ```
 skills/<skill-name>/SKILL.md          # skill 入口，必有
 skills/<skill-name>/references/*.md   # 按主题拆的细则，可选
+skills/<skill-name>/scripts/*         # 巡查 / 取证脚本，可选（只在被调用时读，不占常驻上下文）
 ```
 
 skill 名 = 目录名，全小写连字符。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`。
