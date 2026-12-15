@@ -1,60 +1,126 @@
 # AGENTS.md
 
-本仓库是 Agent Skills 开发仓库：产出的是给编码智能体用的 skill（Markdown 指令包），不是可运行代码。
+本仓库是 Agent Skills 开发仓库：产出给编码智能体用的 skill（Markdown 指令包），不是可运行代码。
 
 ## 仓库性质
 
-没有 build / lint / test 工具链——正确性靠 SKILL.md 自带的「产出前自检」清单 + 人工评审保证，**不要发明构建命令**。IDE 配置（`.idea/`、`.vscode/`）已被 gitignore。
+没有 build / lint / test 工具链——正确性靠各 SKILL.md 的「产出前自检」清单 + 人工评审保证，**不要发明构建命令**。IDE 配置（`.idea/`、`.vscode/`）与本地索引 `.zvec-grep/` 已被 gitignore。
 
-提交遵循 Conventional Commits，**不加 AI 署名**（不写 `Co-Authored-By`、`Generated with ...`、session 链接等任何形式的联合作者 / 来源 trailer），也不要改动 message 里已有的 trailer。
+提交走仓库自带的 `git-commit` skill（`skills/git-commit`）：收哪些文件、message 怎么组织、是否追加 `git push` 都以该 skill 的规则为准，**不要手写 commit 流程**。**不加任何形式的 AI 署名 trailer**（`Co-Authored-By`、`Generated with ...`、session 链接），也不要改动 message 里已有的 trailer。
 
 ## 目录结构
 
 ```
-skills/<skill-name>/SKILL.md          # skill 入口，必有
-skills/<skill-name>/references/*.md   # 按主题拆的细则，可选
-skills/<skill-name>/scripts/*         # 巡查 / 取证脚本，可选（只在被调用时读，不占常驻上下文）
+AGENTS.md                       # 本文件：编写约定的权威
+CLAUDE.md                       # 仅 Claude Code 独有的 frontmatter 字段
+README.md                       # 给人看的门面
+.gitignore                      # 排除 IDE 配置与本地索引目录
+.openidea/                      # 只提交它自己的 .gitignore，其余是本地状态
+skills/<skill-name>/            # 一个 skill 一个目录，内部布局见「两级结构」
 ```
 
-skill 名 = 目录名，全小写连字符。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`。
+**目录名 = frontmatter 的 `name`**（字符与长度约束见下表 `name` 行）。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`。
 
-## skill 的编写约定（跨文件才能看出来的部分）
+## skill 的编写约定
 
 ### 以 Agent Skills 规范为基线
 
-写 / 改 skill 必须遵循 **[Agent Skills 规范](https://agentskills.io/specification)**：目录布局、SKILL.md 的 frontmatter 字段、`name` / `description` 的格式与长度约束、渐进式披露的写法，都以该规范为准。下面这些是本仓库在规范之上的**补充约定**，两者冲突时以规范为准。
+上游是 **[Agent Skills 规范](https://agentskills.io/specification)**（本文件唯一一处链接，只作出处记录）。可判定的部分都已抄进下文，**日常评审不需要访问该站点** —— 该站时常读不到，不要把规则写成"某链接为准"。下文没覆盖的才去查规范，发现不一致就地改本文件。
 
-### 两级结构：SKILL.md 是索引，references/ 是细则
+### frontmatter 的规范字段
 
-每个 SKILL.md 只放四样东西：**硬约束 + Quick Start（取名/操作的 N 步）+ 产出前自检清单 + 索引表**。细则按主题一文件拆进 `references/`，SKILL.md 里写明「只读当前任务需要的那一个文件」——这是渐进式披露（progressive disclosure），目的是控制上下文占用，**不要把细则回填进 SKILL.md**。
+跨智能体通用的字段只有这 6 个（Claude Code 另有 `model` / `argument-hint`，见 CLAUDE.md）：
 
-自检清单是硬约束的可勾选版本，改硬约束时两边要同步。
+| 字段 | 必填 | 约束与本仓库怎么用 |
+|---|---|---|
+| `name` | 是 | 1–64 字符；只用小写字母 / 数字 / 连字符；不以 `-` 开头结尾、无连续 `--`；**等于目录名** |
+| `description` | 是 | 1–1024 字符且非空；三段构成见「frontmatter 是 skill 的触发契约」 |
+| `license` | 否 | 许可证名，或指向随包的 license 文件名 |
+| `compatibility` | 否 | 1–500 字符，只在真有环境要求时写：目标产品 / 系统依赖 / 网络访问（如 `Requires git, docker, jq`） |
+| `metadata` | 否 | string→string，存上面没定义的属性；本仓库用它放 `version` |
+| `allowed-tools` | 否 | 空格分隔的工具白名单，声明预批准要跑的工具（如 `Bash(git status *) Read`） |
+
+`allowed-tools` 是 **Experimental**：各实现支持程度不一，**连 pattern 语法都不通用**（Claude Code 吃 `Bash(git status *)`，规范示例写 `Bash(git:*)`）。只当减少权限弹窗的手段，**不要当沙箱依赖** —— 要跑什么命令仍然写在正文。
+
+`metadata.version` 统一保持 **`1.0.0`，改动 skill 内容也不 bump**；第一次正式推送之后才按 SemVer 升（`fix` → patch、`feat` → minor、破坏性变更 → major）。
 
 ### frontmatter 是 skill 的触发契约
 
-`description` 承担全部触发职责，必须同时含三段：
+`description` 承担全部触发职责，三段缺一不可：**是什么**（一句概括能力边界）→ **Use when …**（触发场景枚举，中英混合都行）→ **负面边界**（"不用于…" / "不做…"，防误触发）。
 
-1. **是什么**（一句概括能力边界）
-2. **Use when …**（触发场景枚举，中英混合都行）
-3. **负面边界**（"不用于…" / "不做…"，防止误触发）
+### 两级结构：SKILL.md 是索引，references/ 是细则
 
-**`metadata.version` 现阶段统一保持 `1.0.0`，不要改**——等第一次正式推送（push）之后，才开始按 SemVer bump（`fix` → patch、`feat` → minor、破坏性变更 → major）。在此之前改动 skill 内容也保持 `1.0.0`。
+skill 目录内除必有的 `SKILL.md`，另有三类可选内容，按内容类型分、**不互相代用**：
+
+```
+references/*.md   # 文档：按主题拆的细则，按需读
+scripts/*         # 代码：巡查 / 取证脚本，只在被调用时执行
+assets/*          # 资源：模板（文档 / 配置）、图片、数据文件（查找表 / schema）
+```
+
+智能体激活某个 skill 时会**整份读入 SKILL.md**，这三类文件才按需读 —— SKILL.md 里多写的每一行都在每次触发时消耗上下文。留不留一条内容只问一句：**不给这条指令，智能体会做错吗？** 不会就删。
+
+因此 SKILL.md 只放四样：**硬约束 + Quick Start（N 步）+ 产出前自检清单 + 索引表**。细则按主题一文件拆进 `references/`，**不要把细则回填进 SKILL.md**；正文超过 **500 行 / 5000 tokens** 就继续拆。
+
+索引表固定两列「需要 | 加载文件」，左列写**触发条件**（"API 返回非 200 时读 `references/api-errors.md`"），别只写 "see `references/`" —— 加载时机是智能体唯一能自行判断的依据。
+
+**链接**（读 `references/` 里的文档）用相对 skill 根的路径，从 SKILL.md 起**一层为止**：不做 `SKILL.md → a.md → b.md` 的多跳链，不在 `references/` 下再套目录。**命令**里的路径另说 —— 智能体的 cwd 是**项目目录而不是 skill 根**，所以 bash 代码块里的脚本路径必须带 skill 根（技能加载时给出的 Base directory，如 `python3 -I "$S/scripts/peek.py"`），裸写 `scripts/peek.py` 会命中不了。
+
+「产出前自检清单」是硬约束的可勾选版本，**改硬约束时两边同步**。
+
+### skill 里的脚本
+
+能一条命令解决就别写脚本 —— SKILL.md 里直接引现成工具：`uvx ruff@0.8.0 check .`、`npx eslint@9 --fix .`。**版本钉死**（不写 `@latest`），环境前置条件写 `compatibility` 字段，不要让智能体猜。要复用的逻辑才落 `scripts/`，且**一条命令就能跑起来**、不让智能体先装依赖：Python 用 PEP 723 的 `# /// script` 内联依赖块配 `uv run scripts/x.py`（纯 stdlib 就不必写）。
+
+脚本接口按「读者是智能体」设计：
+
+- **不许交互式 prompt** —— 智能体跑在非交互 shell，`input()` / 确认菜单会直接挂死；缺参数就报错并写明期望取值与用法
+- **`--help` 是它学接口的唯一入口** —— 要带用法、参数、例子；Python 记得 `ArgumentParser(description=__doc__, formatter_class=RawDescriptionHelpFormatter)`，否则文件头 docstring 的排版在 `--help` 里全丢
+- **报错说清「哪里错 + 期望什么 + 该怎么改」**，光一句 `invalid input` 会白烧一轮
+- **stdout 给数据、stderr 给诊断**，数据优先 `JSON` / `CSV` 这类可被 `jq`、`cut` 接的格式；输出量要可预测 —— 很多 harness 在 10–30K 字符截断，大输出给 `--output` 或分页
+- **退出码分档并写进 `--help`**；批量 / 破坏性操作要幂等（不存在才创建）并支持 `--dry-run`
+
+### 指令怎么写
+
+按任务脆弱度分配强硬程度，同一份 skill 里不同段落分别定：
+
+- 多种做法都对、容忍变化 → 给方向 + **讲清 why**（讲理由比下死命令有效）
+- 有破坏性、要求一致、或顺序不可换 → 给**精确到参数**的命令 + 明写"不要改这条命令、不要加 flag"（"运行迁移脚本" ✗ / `python scripts/migrate.py --verify --backup` ✓）
+- 多个工具都能做 → **一个默认值 + 一个逃生口**，不摆等价菜单（"pypdf / pdfplumber / PyMuPDF 任选" ✗ / "用 pdfplumber；扫描件要 OCR 才换 pdf2image + pytesseract" ✓）
+- 教**过程**不给**一次性答案**（"把 `orders` join `customers` 过滤 `region='EMEA'` sum `amount`" ✗ 只对这题有用 / 给可复用步骤：读 schema 找表 → 按 `_id` 约定 join → 用户条件转 WHERE → 数值列聚合 ✓）
+
+值得直接套用的四种模式：
+
+- 要固定输出格式就**给模板**，别用散文描述 —— 智能体对具体版式的模式匹配比读说明可靠
+- 多步且有依赖 / 校验闸 → 写**进度清单**（`- [ ] Step 1: 分析表单（跑 scripts/analyze_form.py）`），靠它防跳步
+- **自检后再收口**：做事 → 跑校验 → 修 → 再跑，通过才继续；一份 `references/` 文档也能当校验器
+- 批量或破坏性操作走 **plan → validate → execute**：先产出结构化中间计划，对着事实源校验，过了才执行；校验报错要详细到智能体能自改（列出可用取值，别只说 mismatch）
+
+### 写 skill 的取材与迭代
+
+不要让模型凭空生成 skill —— 只靠通用训练知识必然泛泛而谈、谁都触发不了。
+
+- 先在对话里**真做一遍**同类任务（把你的纠正、偏好、边界喂进去）再提炼；或喂已有素材合成：runbook / 内部规范、issue 与 code review 记录、VCS 里的修复补丁、真实故障案例与解法
+- 首版一律回炉：跑真实任务，把**全部**结果（不只失败的）回灌修改，问「哪条指令没被用到 / 哪条引起绕路」；复杂领域通常要几轮
+- 执行 trace 里发现**每次都在重造同一段逻辑** → 固化成 `scripts/` 脚本，别再让它现写
 
 ### 与其它 skill 的边界说明
 
-**只有两个 skill 之间存在真实的职责重叠或易混淆的边界时才写**：在相关 SKILL.md 末尾用「与其它 skill 的边界」两列表写明这件事归谁；没有边界问题的 skill 不写这张表。新增 skill 或扩写职责时，只有真实侵入了某个现有 skill 的领地，才回头更新对方的说明。
+**只在两个 skill 真有职责重叠或易混淆边界时才写**这张表：在相关 SKILL.md 末尾用「与其它 skill 的边界」两列写明归属，没有重叠就不写（新增 skill 或扩写职责时同理，只有真实侵入别人才回头更新对方的表）。
 
-引用规则：指向**本仓库内**的 skill 用 skill 名（如 `database-design-standards`）；指向**本仓库外**的 skill 用主题表述（如「API 契约类 skill」「Java 编码规范类 skill」），不要硬编码外部 skill 名——外部 skill 不随本仓库分发，写死名会让引用悬空。
+引用规则：指向**本仓库内**的 skill 用 skill 名（如 `database-design-standards`）；指向**本仓库外**的用主题表述（如「API 契约类 skill」），不要硬编码外部 skill 名 —— 外部 skill 不随本仓库分发，写死名会让引用悬空。
 
 ### 内容语言与风格
 
-正文中文，硬约束条目用祈使句 + 具体反例（`i_status` ✗ / `wo_workorder` ✓）。规则要写到**可判定**——含长度上限、目标库差异（MySQL 64 vs PgSQL 63 静默截断）、降级阶梯，不能写"尽量""建议保持一致"这种无法自检的话。
+正文中文；硬约束用祈使句 + 具体反例（`i_status` ✗ / `wo_workorder` ✓）；规则写到**可判定** —— 含长度上限、目标库差异（MySQL 64 vs PgSQL 63 静默截断）、降级阶梯，不能写"尽量""建议保持一致"这种无法自检的话。
 
 ## 修改 skill 时的校验点
 
-- 符合 [Agent Skills 规范](https://agentskills.io/specification)（frontmatter 字段合法、`name` / `description` 格式与长度合规）
-- frontmatter 的 `name` 与目录名一致
-- SKILL.md 里每个 `references/*.md` 链接真实存在，锚点（`#章节名`）能对上
+- frontmatter 只用上表 6 个通用字段（`model` / `argument-hint` 另计），`name` / `description` 满足表里的长度与字符约束
+- `name` 等于目录名；`description` 三段齐全（是什么 / Use when / 负面边界）
+- SKILL.md 正文 ≤ **500 行 / 5000 tokens**，超了已拆进 `references/`
+- 每个 `references/*.md` 链接真实存在，锚点（`#章节名`）能对上
+- `scripts/` 里的脚本无交互 prompt，`--help` 带用法与例子，退出码含义写在 `--help` 里
 - 硬约束 / 自检清单 / references 三处说法一致
-- 与相邻 skill 有真实边界重叠的，边界说明已写清归属（无重叠不写表）
+- 有真实边界重叠的写了边界表，没有的不写
 - `metadata.version` 仍是 `1.0.0`（第一次正式推送前不 bump）

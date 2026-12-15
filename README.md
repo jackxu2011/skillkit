@@ -20,9 +20,10 @@
 ```text
 skills/<skill-name>/SKILL.md          # 入口，必有：硬约束 + Quick Start + 产出前自检 + 索引表
 skills/<skill-name>/references/*.md   # 按主题拆的细则，按需加载
-skills/<skill-name>/scripts/*         # 巡查 / 取证脚本，只在被调用时读，不占常驻上下文
+skills/<skill-name>/scripts/*         # 巡查 / 取证脚本，只在被调用时执行
+skills/<skill-name>/assets/*          # 静态资源：模板 / 图片 / 数据文件
 AGENTS.md                             # 编写约定（跨文件才能看出来的那部分）
-CLAUDE.md                             # Claude Code 专属 frontmatter 字段、提交流程
+CLAUDE.md                             # 仅 Claude Code 独有的 frontmatter 字段（提交流程见 AGENTS.md）
 ```
 
 skill 名 = 目录名，全小写连字符，并与 frontmatter 的 `name` 一致。
