@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: 创建符合 Conventional Commits 规范的 git commit（可选 push），自动分析 git diff 生成 message。参数给的是「要提交什么」的意图，由 AI 组织成规范 message，不原样当 message 用。意图识别优先级：$ARGUMENTS > staged 文件；两者皆无时才从 unstaged/untracked 反推意图且必须先经用户确认。大模块/长任务收尾调用前，先自己提炼一句提交意图再调用本技能。不主动追加 AI Co-Authored-By。Use when 用户表达提交/commit 意图（含对"是否提交"的任何肯定答复）；同一请求含 push/推 等推送词时 commit 后追加 git push。单独 push 不触发本技能。
+description: 创建符合 Conventional Commits 规范的 git commit（可选 push），自动分析 git diff 生成 message。参数给的是「要提交什么」的意图，由 AI 组织成规范 message，不原样当 message 用。意图识别优先级：$ARGUMENTS > staged 文件；两者皆无时才从 unstaged/untracked 反推意图且必须先经用户确认。大模块/长任务收尾调用前，先自己提炼一句提交意图再调用本技能。不主动追加 AI Co-Authored-By。Use when 用户表达提交/commit 意图（含对"是否提交"的任何肯定答复）；同一请求含 push/推 等推送词时 commit 后追加 git push。单独 push 不触发本技能。用户没说 commit，只说「先存个档」「这轮做完发出去」「改完了你看要不要提」这类提交意图同样算。
 allowed-tools: Bash(git status *) Bash(git add *) Bash(git commit *) Bash(git diff *) Bash(git diff) Bash(git push *) Bash(git push) Bash(git rev-parse *) Bash(git -C * status *) Bash(git -C * add *) Bash(git -C * commit *) Bash(git -C * diff *) Bash(git -C * diff) Bash(git -C * push *) Bash(git -C * push) Bash(git -C * rev-parse *) AskUserQuestion
 argument-hint: "<optional: 本次提交的内容/意图>"
 metadata:
