@@ -1,6 +1,6 @@
 ---
 name: openspec-usage
-description: OpenSpec（规范驱动开发工具）的命令用法与使用场景：init/update 初始化与升级、new change 建变更、status/instructions 查进度与取官方写作指引、validate 校验、show/list 查看、archive 归档，以及各类场景该跑哪条命令、哪个工作流入口。Use when 要在项目里用 OpenSpec、问 openspec 某条命令怎么用或参数什么意思、不知道当前变更下一步该跑什么、validate 报错不知道怎么处置、想把 OpenSpec 引入存量/新建项目或接进 CI、升级 OpenSpec、OpenSpec 相关目录结构或生命周期不清楚。不讲 proposal/spec 文档的写作语法与模板细则（用 openspec templates / openspec instructions 让工具自己给），不代跑 propose/apply/archive 的实现工作（那归 OpenSpec 自带的工作流技能），不写代码也不评审需求内容本身；不支持 1.x（检测到 1.x 建议先升级 2.x）。即使没提 OpenSpec，只要在问「这个变更下一步该跑什么」「为什么 validate 不通过」「四类文档谁先写」，也算。
+description: OpenSpec（规范驱动开发工具）的命令用法与使用场景：init/update 初始化与升级、new change 建变更、status/instructions 查进度与取官方写作指引、validate 校验、show/list 查看、archive 归档，以及各类场景该跑哪条命令、哪个工作流入口。Use when 要在项目里用 OpenSpec、问 openspec 某条命令怎么用或参数什么意思、不知道当前变更下一步该跑什么、validate 报错不知道怎么处置、想把 OpenSpec 引入存量/新建项目或接进 CI、升级 OpenSpec、OpenSpec 相关目录结构或生命周期不清楚；即使用户不提 OpenSpec，只说「规范写完了下一步做什么」「这套变更文件怎么归档」也算。不讲 proposal/spec 文档的写作语法与模板细则（用 openspec templates / openspec instructions 让工具自己给），不代跑 propose/apply/archive 的实现工作（那归 OpenSpec 自带的工作流技能），不写代码也不评审需求内容本身；不支持 1.x（检测到 1.x 建议先升级 2.x）。
 metadata:
   version: "1.0.0"
 allowed-tools: Bash(openspec *) Bash(which openspec*) Bash(node --version*) Bash(npm install -g @fission-ai/openspec*) AskUserQuestion
