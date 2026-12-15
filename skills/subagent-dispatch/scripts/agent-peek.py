@@ -7,6 +7,10 @@
     python3 -I agent-peek.py --gate 15           # 复杂档放宽长考闸（值来自 brief 里定的档位）
     python3 -I agent-peek.py --include-finished  # 连已结束的也打出来
 
+退出码：
+    0  正常——至少查到一个 transcript 并打了判定
+    2  没找到可查的 subagents 目录（用 target 点名，或确认子代理已启动）
+
 两道闸按序判：先看它在 `cwd`（子代理工作目录）里有没有把文件落下，没有才读 message 流定性。
 判定只用客观量：距上次事件、本轮连续无调用时长、thinking 重复度、**同一动作的重复次数**。
 """
@@ -187,14 +191,16 @@ def find_dirs(arg, horizon_min):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("target", nargs="?")
     ap.add_argument("--window", type=float, default=5.0, help="统计窗口（分钟），默认 5")
     ap.add_argument("--gate", type=float, default=5.0, help="长考闸（分钟），取 brief 里定的档位：单点 5 / 常规 10 / 复杂 15")
     ap.add_argument("--repeat", type=float, default=0.6, help="thinking 重复度阈值，默认 0.6")
     ap.add_argument("--loop", type=int, default=3, help="同一动作重复几次算忙循环，默认 3")
     ap.add_argument("--no-files", action="store_true", help="跳过在子代理 cwd 里的产物探测")
-    ap.add_argument("--include-finished", action="store_true")
+    ap.add_argument("--include-finished", action="store_true",
+                    help="连已结束的 subagent 一起打，默认只看在跑的")
     ap.add_argument("--all-sessions-min", type=float, default=180.0, help="自动发现回看窗口（分钟）")
     ap.add_argument("--now", type=float, default=None, help=argparse.SUPPRESS)
     args = ap.parse_args()
@@ -203,8 +209,9 @@ def main():
     dirs = find_dirs(args.target, args.all_sessions_min)
     if not dirs:
         print(f"没有 {args.all_sessions_min:g} 分钟内在写的 subagents 目录；"
-              "用 `agent-peek.py <父会话目录>` 指定，或确认子代理确实已启动")
-        return 0
+              "用 `agent-peek.py <父会话目录>` 指定，或确认子代理确实已启动",
+              file=sys.stderr)
+        return 2
 
     seen = set()
     for d in dirs:
