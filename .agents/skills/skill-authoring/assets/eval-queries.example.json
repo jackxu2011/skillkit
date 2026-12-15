@@ -1,0 +1,12 @@
+[
+  { "query": "给这张工单表加个字段，记录是不是已读", "should_trigger": true },
+  { "query": "帮我把 ~/Downloads/report_final_v2.xlsx 里 C 列求个和", "should_trigger": false },
+  { "query": "这段建表语句有没有问题", "should_trigger": true },
+  { "query": "先存个档", "should_trigger": true },
+  { "query": "这个变更下一步该跑啥", "should_trigger": true },
+  { "query": "它是不是卡住了，刚才那个还在跑吗", "should_trigger": true },
+  { "query": "把这张原型整理一下", "should_trigger": true },
+  { "query": "写个 python 脚本把 csv 每行灌进 postgres", "should_trigger": false },
+  { "query": "改一下我 Excel 预算表里的公式", "should_trigger": false },
+  { "query": "whats the quickest way to convert this json to yaml", "should_trigger": false }
+]
