@@ -38,14 +38,19 @@ skill 名 = 目录名，全小写连字符，并与 frontmatter 的 `name` 一�
 
 ## 安装到智能体
 
-按 Agent Skills 的目录约定放即可，仓库本身不参与运行时：
+```bash
+# 本仓库 6 个技能一次装齐（用户级）
+pnx skills@latest add jackxu2011/skillkit -g -s '*' -a claude-code universal
+
+# 只装其中一个
+pnx skills@latest add jackxu2011/skillkit -g -s git-commit -a claude-code
+```
+
+手动放也行——按 Agent Skills 的目录约定拷过去，仓库本身不参与运行时：
 
 ```bash
-# 个人级（对所有项目生效）
-cp -R skills/git-commit ~/.claude/skills/
-
-# 项目级（只在该仓库生效，可随仓库提交给协作者）
-cp -R skills/ui-feature-spec <your-project>/.claude/skills/
+cp -R skills/git-commit ~/.claude/skills/                    # 个人级，对所有项目生效
+cp -R skills/ui-feature-spec <your-project>/.claude/skills/   # 项目级，可随仓库提交给协作者
 ```
 
 - 触发靠 frontmatter 的 `description`（同时承担「是什么 / Use when… / 负面边界」三段），智能体自行判断要不要加载
