@@ -16,7 +16,7 @@ Create a git commit.
 - 不要写 `Co-Authored-By: Claude ...`、`Generated with Claude Code`、`sessionUrl` 链接，或任何形式的 AI 联合作者 / 来源
   trailer
 - 不要改写或删除 message 里已有的 trailer——那可能是模板或协作者写的真署名
-- **例外**：仅当用户 **显式要求**（如明确说出"加上 Claude Co-Authored-By"）时才追加；项目规则（CLAUDE.md / AGENTS.md）明确禁止署名时从项目规则，用户显式要求也不加
+- **例外**：仅当用户 **显式要求**（如明确说出"加上 Claude Co-Authored-By"）时才追加；项目规则（`AGENTS.md` / `CLAUDE.md`）明确禁止署名时从项目规则，用户显式要求也不加
 - **适用范围**：所有 `git commit` 操作
 
 ## worktree 模式：所有 git 命令必须带 `-C`
