@@ -7,12 +7,13 @@ metadata:
 
 # 子代理派发与巡查
 
-## 派之前（四条，按序过）
+## 派之前（五条，按序过）
 
-1. **看 `git status`**。worktree 方式是基于 HEAD 新建工作树，**看不到主工作区未提交的改动**——有相关未提交内容就先提交，或改用同一工作目录串行，别让它基于旧代码干活。
+1. **看 `git status`**。worktree 的起点是仓库里已有的提交，**既看不到主工作区未提交的改动、也不保证是当前 `HEAD` / `main`**（基线核验见第 3 条）——有相关未提交内容就先提交，或改用同一工作目录串行，别让它基于旧代码干活。
 2. **定并行形态**。任务互相独立 → `isolation: "worktree"` 并行，brief 给基线 commit；跨包有依赖 → 等前一组合回再派；必须同一目录 → brief 里写清项目的构建锁用法，锁被占就回报、不许绕。
-3. **`model` 三种场景**：新开子代理**不要**传 `model`，走默认解析；给已存在的子代理派新任务 → 显式重新指定默认模型盖掉它原槽位；重派卡住的子代理（报 `There's an issue with the selected model (...)` 且 `ListAgents` 仍显示 `running`）→ 显式传 `model: "opus"`。插件缓存里的 agent 定义保持原样、不改。
-4. **只派命中准入条件的活**。工程侧编码按项目 CLAUDE.md 的子代理清单路由（表设计 / DDL、API 契约推导、运行时故障排查各有归属，见下方「Explore 档位」与文末边界表）。
+3. **worktree 基线核验写死进 brief 第一步**。`isolation: "worktree"` 建的工作树**起点由 harness 自己挑，不保证是派发时的 `main` / `HEAD`**，可能几个并行 worktree 一起落在同一个旧提交上，brief 给的基线并不等于它实际的 `HEAD`。brief 开头固定一条，动手前先 `git rev-parse HEAD` 对照 brief 的基线 commit：一致才开工；不一致先 `git merge-base --is-ancestor <实际 HEAD> <基线>`，**返回 0（基线在它之后）才 `git merge --ff-only <基线>`** 拉平，再 `git log -1 --oneline` 确认到位，然后才允许改文件；**非 0（已分叉）立即停下回报**，不许自行 rebase / cherry-pick / 普通 `merge`。这条必须是写死的步骤，不能留给子代理临场发现——基线错了它照写不误，通常到交付才暴露，改动全落在旧代码上、合回时又是一轮冲突。
+4. **`model` 三种场景**：新开子代理**不要**传 `model`，走默认解析；给已存在的子代理派新任务 → 显式重新指定默认模型盖掉它原槽位；重派卡住的子代理（报 `There's an issue with the selected model (...)` 且 `ListAgents` 仍显示 `running`）→ 显式传 `model: "opus"`。插件缓存里的 agent 定义保持原样、不改。
+5. **只派命中准入条件的活**。路由对象是**这次实际可用的子代理类型**：harness / 插件自带的 agent（每种的 `description` 就是它的准入条件）与项目根 `AGENTS.md` / `CLAUDE.md` 写的路由规则，**不预设项目里一定有那份文件**。工程侧编码有对应 coder 类型就派给它；表设计 / DDL、API 契约推导、运行时故障排查各有归属，见下方「Explore 档位」与文末边界表；确实没有匹配类型才用通用 agent，规范判据由 brief 带全。
 
 ## brief（子代理只看得到它）
 
