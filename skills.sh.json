@@ -1,0 +1,30 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "设计与规范",
+      "description": "动手前的设计约定，纯文档技能：库 / 表 / 字段 / 索引命名与跨库保留字、SQL 脚本格式、统一字段与字符集；从页面效果图提炼可交付开发的功能规格（区块、字段与显示规则、待确认项）。",
+      "skills": [
+        "database-design-standards",
+        "ui-feature-spec"
+      ]
+    },
+    {
+      "title": "运行时排查",
+      "description": "「代码看着对、行为不对」的症状速查：Spring 注解静默失效、事务与 Bean 生命周期、配置与自动配置装配、并发与集合误用、JVM 内存与 GC、MySQL 索引失效与锁、MyBatis-Plus 持久层行为、Jackson 序列化精度与时区。每条按症状 → 原因 → 修复写，SKILL.md 只做索引，细则按主题拆在 references/ 下按需加载。",
+      "skills": [
+        "java-runtime-pitfalls"
+      ]
+    },
+    {
+      "title": "协作与流程",
+      "description": "工程流程辅助：按 Conventional Commits 从「要提交什么」的意图组织 message（含推送意图识别）；OpenSpec 2.x 的命令用法与场景选型；子代理的派发前检查、brief 写法、卡住形态定性与交付复核。",
+      "skills": [
+        "git-commit",
+        "openspec-usage",
+        "subagent-dispatch"
+      ]
+    }
+  ]
+}

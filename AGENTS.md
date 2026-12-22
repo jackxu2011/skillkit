@@ -19,6 +19,7 @@ README.md                       # 给人看的门面
 skills/<skill-name>/            # 产品技能，一个 skill 一个目录，内部布局见「两级结构」
 .agents/skills/<name>/          # 本项目自用技能（非产品，不进 README 清单）
 .claude/skills/<name>           # → 软链到上面那份，供 Claude Code 发现
+skills.sh.json                    # skills.sh 的分组清单，只列 skills/ 下的产品技能
 ```
 
 **目录名 = frontmatter 的 `name`**（字符与长度约束见下表 `name` 行）。`.agents/skills/` 下的是给这个项目自己用的，不随产品分发，README 的技能清单里不列。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`。
@@ -152,4 +153,5 @@ assets/*          # 资源：模板（文档 / 配置）、图片、数据文件
 - 硬约束 / 自检清单 / references 三处说法一致
 - 有真实边界重叠的写了边界表，没有的不写
 - **单独可用**：正文没有「调用 / 参见其它 skill」的指令；删掉跨技能引用后本 skill 仍能自判（判据已就地写全）
+- 新增 / 改名 / 删除 skill 时，README 的技能清单与 `skills.sh.json` 的 `groupings` 同步（两处都不许留下已不存在的名字）
 - `metadata.version` 仍是 `1.0.0`（第一次正式推送前不 bump）

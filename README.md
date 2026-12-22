@@ -25,6 +25,7 @@ skills/<skill-name>/scripts/*         # 巡查 / 取证脚本，只在被调用�
 skills/<skill-name>/assets/*          # 静态资源：模板 / 图片 / 数据文件
 AGENTS.md                             # 编写约定（跨文件才能看出来的那部分）
 CLAUDE.md                             # 仅 Claude Code 独有的 frontmatter 字段（提交流程见 AGENTS.md）
+skills.sh.json                        # skills.sh 的分组清单，新增 / 改名 skill 时同步
 ```
 
 skill 名 = 目录名，全小写连字符，并与 frontmatter 的 `name` 一致。
