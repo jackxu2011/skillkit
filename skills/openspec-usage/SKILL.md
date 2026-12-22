@@ -1,9 +1,10 @@
 ---
 name: openspec-usage
 description: OpenSpec（规范驱动开发工具）的命令用法与使用场景：init/update 初始化与升级、new change 建变更、status/instructions 查进度与取官方写作指引、validate 校验、show/list 查看、archive 归档，以及各类场景该跑哪条命令、哪个工作流入口。Use when 要在项目里用 OpenSpec、问 openspec 某条命令怎么用或参数什么意思、不知道当前变更下一步该跑什么、validate 报错不知道怎么处置、想把 OpenSpec 引入存量/新建项目或接进 CI、升级 OpenSpec、OpenSpec 相关目录结构或生命周期不清楚；即使用户不提 OpenSpec，只说「规范写完了下一步做什么」「这套变更文件怎么归档」也算。不讲 proposal/spec 文档的写作语法与模板细则（用 openspec templates / openspec instructions 让工具自己给），不代跑 propose/apply/archive 的实现工作（那归 OpenSpec 自带的工作流技能），不写代码也不评审需求内容本身；不支持 1.x（检测到 1.x 建议先升级 2.x）。
+compatibility: Requires the openspec CLI (2.x); npm 安装路径需 Node >= 22.20.0，独立二进制无 Node 要求
 metadata:
   version: "1.0.0"
-allowed-tools: Bash(openspec *) Bash(which openspec*) Bash(node --version*) Bash(npm install -g @fission-ai/openspec*) AskUserQuestion
+allowed-tools: Bash(openspec *) Bash(which openspec*) Bash(node --version*) AskUserQuestion
 ---
 
 # OpenSpec 命令与使用场景
@@ -16,7 +17,7 @@ SKILL.md 只放**硬约束 + Quick Start + 自检清单 + 索引**，细则按�
 
 ## 硬约束（最容易被静默违反，先记住再动手）
 
-- **只支持 2.x**：`openspec version` 显示 1.x → 先建议升级（`npm install -g @fission-ai/openspec@latest` → `openspec update --dry-run` → `--force`），**不提供 1.x 的用法指导**
+- **只支持 2.x，先探已装的 CLI**：`which openspec` + `openspec version` 探到 2.x 就**直接用** —— 本技能是使用说明，不负责装 / 升级 CLI，别为「顺手升级」跑 `npm install -g`；探不到才把安装命令交给用户执行，显示 1.x 才建议升 2.x（`npm install -g @fission-ai/openspec@2`，范围写 `@2` 不写 `@latest`）。**不提供 1.x 的用法指导**
 - **先确认 OpenSpec root 再跑命令**：`openspec context` 能打出 root 才算就位；`openspec/` 不存在就 `openspec init`，**不许手建目录**（`mkdir openspec` ✗）——root 解析错会在错误的目录下读写变更
 - **没有 `/opsx:*` 斜杠命令**：工作流入口 = `openspec init` 生成的技能（propose / apply / archive 等）或自然语言；找不到入口先 `openspec update` 刷新，**不要去找 `.claude/commands/opsx/`**（`/opsx:propose` ✗）
 - **不许凭记忆写 artifact 骨架**：动笔前跑 `openspec instructions <artifact> --change <name>` 取官方指引，模板路径用 `openspec templates`；照旧手册手搓的骨架会被解析器**静默忽略**，validate 才炸出来
@@ -47,6 +48,7 @@ SKILL.md 只放**硬约束 + Quick Start + 自检清单 + 索引**，细则按�
 - [ ] `openspec validate <name>` 无 ERROR；warning 逐条看过并确认可留
 - [ ] 不改需求的变更已设 `skip_specs: true`，没有为过校验虚构 delta
 - [ ] 归档前 `openspec validate <name>` 无 ERROR、tasks 全勾（`--archived` 是归档目录稽核，不是这道门禁）
+- [ ] 用的是已装的 openspec（`which openspec` / `openspec version` 探到 2.x 就直接跑），没代用户装或升级；确需安装 / 升级只把命令交给用户（写 `@2`，不写 `@latest`）
 - [ ] 升级走的是 `openspec update --dry-run` → 确认 → `--force`，改过的技能文件已先备份或提交（`--force` 会覆盖）
 
 ## 索引

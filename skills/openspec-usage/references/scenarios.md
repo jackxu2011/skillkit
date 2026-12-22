@@ -136,7 +136,7 @@ openspec instructions specs --change <name>        # 官方格式指引
 
 ## 升级 OpenSpec
 
-**判断**：`openspec version --check` 提示有新版，或工作流入口找不到了。**版本还是 1.x 的必须先升 2.x**——本技能不支持 1.x 用法，先 `npm install -g @fission-ai/openspec@latest` 再走下面的刷新。
+**判断**：`openspec version --check` 提示有新版，或工作流入口找不到了。**版本还是 1.x 的必须先升 2.x**——本技能不支持 1.x 用法，先 `npm install -g @fission-ai/openspec@2`（钉在 2.x，不用 `@latest`）再走下面的刷新。
 
 ```bash
 openspec update --dry-run     # 先看会改哪些文件

@@ -69,7 +69,8 @@ openspec install            # 装独立二进制，免 Node
 openspec version --check    # 看版本、查是否有新版
 ```
 
-- npm 安装：`npm install -g @fission-ai/openspec@latest`，**Node ≥ 22.20.0**
+- **先探再装**：`which openspec` + `openspec version` 探到 2.x 就直接用，本节命令是给缺失或需要升级时**由用户自己执行**的，不是技能代跑的步骤
+- npm 安装：`npm install -g @fission-ai/openspec@2`（钉在 2.x，**不写 `@latest`**），**Node ≥ 22.20.0**
 - 独立二进制（`openspec install`）无 Node 要求，适合受限环境
 
 ## new change 只建变更目录
