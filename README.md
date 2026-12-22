@@ -23,6 +23,7 @@ skills/<skill-name>/SKILL.md          # 入口，必有：硬约束 + Quick Star
 skills/<skill-name>/references/*.md   # 按主题拆的细则，按需加载
 skills/<skill-name>/scripts/*         # 巡查 / 取证脚本，只在被调用时执行
 skills/<skill-name>/assets/*          # 静态资源：模板 / 图片 / 数据文件
+.agents/skills/<name>/                # 本项目自用技能：不进上面的表、不进 skills.sh.json、不随安装分发
 AGENTS.md                             # 编写约定（跨文件才能看出来的那部分）
 CLAUDE.md                             # 仅 Claude Code 独有的 frontmatter 字段（提交流程见 AGENTS.md）
 skills.sh.json                        # skills.sh 的分组清单，新增 / 改名 skill 时同步
@@ -39,8 +40,10 @@ skill 名 = 目录名，全小写连字符，并与 frontmatter 的 `name` 一�
 ## 安装到智能体
 
 ```bash
-# 本仓库 6 个技能一次装齐（用户级）
-pnx skills@latest add jackxu2011/skillkit -g -s '*' -a claude-code universal
+# 本仓库 6 个产品技能一次装齐（用户级）
+# --exclude 别省：CLI 也会扫 .agents/skills/，只写 -s '*' 会把本项目自用技能
+# （skill-authoring）一并装到全局；新增自用技能时同步追加到 --exclude
+pnx skills@latest add jackxu2011/skillkit -g -s '*' --exclude skill-authoring -a claude-code universal
 
 # 只装其中一个
 pnx skills@latest add jackxu2011/skillkit -g -s git-commit -a claude-code
