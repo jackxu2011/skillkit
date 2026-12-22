@@ -14,6 +14,7 @@
 | [subagent-dispatch](skills/subagent-dispatch/SKILL.md) | 子代理的派发与巡查：派前 git 与并行形态、`model` 传法、brief 写成自包含、卡住的四形态定性、交付后复核 | 编码 / 测试规范本身（留给子代理自带的规范类 skill）、Workflow 编排脚本的编写 |
 | [git-commit](skills/git-commit/SKILL.md) | 按 Conventional Commits 建 commit（同一请求含推送意图时追加 `git push`），从「要提交什么」的意图 + diff 组织 message | 单独的 push 不触发；参数是意图说明，不原样当 message 用 |
 | [openspec-usage](skills/openspec-usage/SKILL.md) | OpenSpec 2.x 的命令用法与场景选型（init / update、new change、status / instructions、validate、show / list、archive） | proposal / spec 文档的写作语法与模板（由 `openspec instructions` 给）、代跑实现工作；不支持 1.x |
+| [java-runtime-pitfalls](skills/java-runtime-pitfalls/SKILL.md) | Java / Spring / JVM / MySQL / MyBatis-Plus 的运行时行为陷阱（注解不生效、事务不回滚、注入 null、并发与集合误用、OOM / GC、索引失效与锁、序列化精度与时区、自动配置装配），按「症状 → 原因 → 修复」组织 | 代码该怎么写的规约（编码规范类 skill）、框架 API 签名事实、前端 / 移动端 |
 
 ## 目录结构
 
