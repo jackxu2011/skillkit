@@ -7,7 +7,7 @@ metadata:
 
 # REST API 契约
 
-**默认口径，不是唯一口径**：以下规则适用于**项目还没定响应契约**的时候。项目已经有统一包体、平台错误码格式或框架强制的响应包装（内部平台、既有网关、前端 SDK 已按某种壳解析）时**照项目的来**，别拿本技能去改一个已经定型的契约——先读项目根 `AGENTS.md` / `CLAUDE.md` 与同类接口的实际返回再决定。细则拆在 `references/` 下：错误契约见 [references/error-contract.md](references/error-contract.md)，URL 与方法见 [references/url-and-methods.md](references/url-and-methods.md)。
+**默认口径，不是唯一口径**：以下规则适用于**项目还没定响应契约**的时候。项目已经定了响应契约（自带统一包体、自定义错误码格式，或既有客户端已经按壳解析）时**照项目的来**，别拿本技能去改一个已经定型的契约——先读项目根 `AGENTS.md` / `CLAUDE.md` 与同类接口的实际返回再决定。细则拆在 `references/` 下：错误契约见 [references/error-contract.md](references/error-contract.md)，URL 与方法见 [references/url-and-methods.md](references/url-and-methods.md)。
 
 ## 硬约束
 
@@ -63,4 +63,4 @@ metadata:
 | 类归属哪个包、四层分工、模块拆分 | `java-layering`（本仓库内） |
 | Java 侧异常怎么抛、日志记什么 | `java-style`（本仓库内） |
 | 契约定了但实际返回不对（时间偏移、ID 精度丢失、序列化没生效） | `java-runtime-pitfalls`（本仓库内） |
-| 公司 / 平台已规定的统一包体与错误码格式 | 该规范本身（优先级高于本文件） |
+| 项目自己已经定好的响应契约（统一包体、错误码格式） | 那份契约本身（优先级高于本文件） |

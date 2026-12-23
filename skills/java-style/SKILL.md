@@ -1,17 +1,17 @@
 ---
 name: java-style
-description: Java 风格约定 = Google Java Style 的口径 + 本仓库自加的硬约束（格式插件管不到的部分）：类 / 方法 / 字段 / 常量取名、POJO 要不要带 Dto·VO·DO 后缀、注释该不该写怎么写、长文本用文本块、日志级别与禁记内容、异常与 try-with-resources、集合与泛型、null 安全、Lombok 与 record 的取舍、测试数据基准怎么加。Use when 问取名或命名是否合规、给类型挑名字、判断某行注释留不留、问日志记什么级别、`Optional` 能不能当参数或字段、实体类用 `@Data` 还是 `record`、异常该不该包成受检、集合该返回 `null` 还是空集合、`@NullMarked` 放哪、要往测试基准数据加行；即使没提「规范」「风格」，只说「这个类叫 OrderDO 行不行」「这处要不要写注释」也算。不定义代码格式（缩进、换行、列宽、导包交给项目的格式化插件自动处理，格式配置不归本技能），不讲类该归属哪个包与模块怎么拆，也不排查「代码看着对、行为不对」的运行时故障。
+description: Java 风格约定（Google Java Style 口径，管格式化插件修不了的那部分）：类 / 方法 / 字段 / 常量取名、POJO 要不要带 Dto·VO·DO 后缀、注释该不该写怎么写、长文本用文本块、日志级别与禁记内容、异常与 try-with-resources、集合与泛型、null 安全、Lombok 与 record 的取舍、测试数据基准怎么加。Use when 问取名或命名是否合规、给类型挑名字、判断某行注释留不留、问日志记什么级别、`Optional` 能不能当参数或字段、实体类用 `@Data` 还是 `record`、异常该不该包成受检、集合该返回 `null` 还是空集合、`@NullMarked` 放哪、要往测试基准数据加行；即使没提「规范」「风格」，只说「这个类叫 OrderDO 行不行」「这处要不要写注释」也算。不定义代码格式（缩进、换行、列宽、导包交给项目的格式化插件自动处理，格式配置不归本技能），不讲类该归属哪个包与模块怎么拆，也不排查「代码看着对、行为不对」的运行时故障。
 metadata:
   version: "1.0.0"
 ---
 
-# Java 风格约定（Google Java Style + 自加约束）
+# Java 风格约定（Google Java Style 口径）
 
 **代码排版不归本技能**：缩进、换行、列宽、导包顺序由项目的格式化插件（spotless + google-java-format 一类）在构建期就地改写，**不要手工调排版**，也不要为「diff 干净」去改插件配置——要看排版差异先跑项目的格式化命令再看结果。本技能管插件修不了的部分。
 
 ## 硬约束
 
-- **默认口径是 Google，项目规范优先**：本技能给「从零写」或「项目没定规约」时的默认值。项目根 `AGENTS.md` / `CLAUDE.md`、内部手册另有规定（公司手册常要求 `XxxDto` / `XxxVO` 后缀、别的列宽、另一套 null 注解）时**一律从项目**：先读同类现有代码确认现状，再落笔。别拿本技能去改一个已有既定风格的老仓库。
+- **默认口径是 Google，项目既定规约优先**：本技能给「从零写」或「项目没定规约」时的默认值。项目根 `AGENTS.md` / `CLAUDE.md` 或项目里已定型的写法另有规定（带角色后缀的类名、别的列宽、另一套 null 注解）时**一律从项目**：先读同类现有代码确认现状，再落笔。别拿本技能去改一个已有既定风格的老仓库。
 - **缩写当一个词**：`HttpServletResponse` ✓ / `HTTPResponse` ✗；`clientId` ✓ / `cliId` ✗。只有普遍认得的短写可用（`id` `url` `http` `json` `uri`），其余拼全。
 - **名字说「值是什么」，不说「怎么存的」**：`authorizationGrantTypes` ✓ / `grantTypesCsv` ✗；`redirectUri` ✓ / `redirectStr` ✗。
 - **角色由包表达，不用类名后缀**：`entity/Order`、`dto/OrderDetail`、`web/OrderView` ✓ / `OrderDO`、`OrderDto`、`OrderVO` ✗；也别拿 `XxxPOJO` 当类名。项目规范强制后缀时按第一条走项目。

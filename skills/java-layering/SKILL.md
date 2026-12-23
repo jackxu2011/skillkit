@@ -7,7 +7,7 @@ metadata:
 
 # Java 分层与包结构
 
-**默认口径是四层（Web / Service / Manager / DAL），概念取自阿里 Java 开发手册的「工程结构」章**（原文与偏离点见 [references/alibaba-project-spec.md](references/alibaba-project-spec.md)）。项目已经有自己的分层规范（公司内部框架定了包名与层数）时**从项目**：先读项目根 `AGENTS.md` / `CLAUDE.md` 与现有目录树，本技能只补它没写的判断。
+**默认口径是四层（Web / Service / Manager / DAL），概念取自阿里 Java 开发手册的「工程结构」章**（原文与偏离点见 [references/alibaba-project-spec.md](references/alibaba-project-spec.md)）。项目已经定了包名与层数时**从项目**：先读项目根 `AGENTS.md` / `CLAUDE.md` 与现有目录树，本技能只补它没写的判断。
 
 ## 硬约束
 
