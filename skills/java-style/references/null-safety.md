@@ -34,7 +34,7 @@ package com.example.app.auth.config;
 import org.jspecify.annotations.NullMarked;
 ```
 
-给有业务含义的包各放一份（`config/`、`service/`、`dal/`、`dal/entity/`、`dto/`、`constant/`、`security/` 等，按项目实际包名列）。
+给有业务含义的包各放一份（`config/`、`service/`、`dal/`、`remote/`、`entity/`、`dto/`、`constant/`、`security/` 等，按项目实际包名列）。
 
 `@NullMarked` 的意思是「本包内默认非空，**除非另标**」——它是默认值，不是禁令。包内确实可能为 null 的东西继续标：
 

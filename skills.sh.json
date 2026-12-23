@@ -12,7 +12,7 @@
     },
     {
       "title": "Java 工程规范",
-      "description": "Java 后端工程的写法与结构约定：Google Java Style 口径的取名与 POJO 后缀、注释、日志、异常、集合与 null 安全、`record` / Lombok 取舍；Web / Service / Manager / DAL 四层分工、框架 SPI 实现的落点、模块拆分时机与搬包流程；REST 契约的响应与错误体形状（不做统一包体、RFC 7807 + 稳定 `code`、`errors` 数组、分页只 `total` + `items`、无 `PATCH`）。三份都是「从零定时的默认口径 + 项目已定规范优先」，冲突处以项目规范为准。",
+      "description": "Java 后端工程的写法与结构约定，三个技能各管一段。`java-style`：Google Java Style 口径里格式化插件修不了的那部分（取名与对象后缀、注释、日志、异常、集合与 null 安全、`record` / Lombok 取舍、测试数据基准）。`java-layering`：结构——入口 / 编排 / 出站三种角色，出站按失败模型分 `dal`（存储）与 `remote`（非存储），框架 SPI 的归包判据，要不要加领域层用信号计数判，横向按业务域拆 Maven 模块与契约独立发布，再用 enforcer / ArchUnit 把分层卡住。`rest-api-standards`：HTTP 契约形状（不做统一包体、RFC 7807 + 稳定 `code`、`errors` 数组、分页只 `total` + `items`、无 `PATCH`）。都是「从零定时的默认口径 + 项目已定规约优先」，冲突处以项目为准。",
       "skills": [
         "java-style",
         "java-layering",

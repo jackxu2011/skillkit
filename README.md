@@ -16,7 +16,7 @@
 | [openspec-usage](skills/openspec-usage/SKILL.md) | OpenSpec 2.x 的命令用法与场景选型（init / update、new change、status / instructions、validate、show / list、archive） | proposal / spec 文档的写作语法与模板（由 `openspec instructions` 给）、代跑实现工作；不支持 1.x |
 | [java-runtime-pitfalls](skills/java-runtime-pitfalls/SKILL.md) | Java / Spring / JVM / MySQL / MyBatis-Plus 的运行时行为陷阱（注解不生效、事务不回滚、注入 null、并发与集合误用、OOM / GC、索引失效与锁、序列化精度与时区、自动配置装配），按「症状 → 原因 → 修复」组织 | 代码该怎么写的规约（编码规范类 skill）、框架 API 签名事实、前端 / 移动端 |
 | [java-style](skills/java-style/SKILL.md) | Java 风格约定（Google Java Style 口径）：取名与 POJO 后缀、注释该不该写、长文本用文本块、日志级别与禁记内容、异常与 try-with-resources、集合、`Optional` 与 null 注解、`record` / Lombok 取舍、测试数据基准 | 代码排版（交给项目的格式化插件）、类归属哪个包与模块拆分、运行时行为排查 |
-| [java-layering](skills/java-layering/SKILL.md) | Java 分层与包结构：Web / Service / Manager / DAL 四层职责与跨层禁令、框架 SPI 实现的落点判据、DO / DTO / VO / BO / Query 的角色归属、`domain/` 取舍、单模块包模板、拆多模块的三个触发条件、搬包的重构流程 | 类名与注释写法、HTTP 接口契约、表设计 |
+| [java-layering](skills/java-layering/SKILL.md) | Java 分层与包结构：入口 / 编排 / 出站三种角色、出站按失败模型分 `dal`（存储）与 `remote`（非存储）、框架 SPI 的归包判据、什么时候才该加领域层（信号计数）、每加一种对象要指得出边界差异、横向按业务域拆模块与契约独立发布、用 enforcer / ArchUnit 把分层卡住、搬包的重构流程 | 类名与注释写法、HTTP 接口契约、表与字段设计 |
 | [rest-api-standards](skills/rest-api-standards/SKILL.md) | REST API 契约：成功响应不做统一包体、错误体走 RFC 7807 + 稳定 `code`、校验失败回 `errors` 数组、跟踪走 `X-Request-Id` 头、分页只 `total` + `items`、更新一律 `PUT`（无 `PATCH`）、单一值变更走子资源 `PUT`、协议管辖端点照协议 | 包结构与代码写法、表与字段命名、「契约定了但返回不对」的运行时排查 |
 
 ## 目录结构
