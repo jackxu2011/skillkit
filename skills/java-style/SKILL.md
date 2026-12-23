@@ -15,7 +15,7 @@ metadata:
 - **缩写当一个词**：`HttpServletResponse` ✓ / `HTTPResponse` ✗；`clientId` ✓ / `cliId` ✗。只有普遍认得的短写可用（`id` `url` `http` `json` `uri`），其余拼全。
 - **名字说「值是什么」，不说「怎么存的」**：`authorizationGrantTypes` ✓ / `grantTypesCsv` ✗；`redirectUri` ✓ / `redirectStr` ✗。
 - **角色由包表达，不用类名后缀**：`entity/Order`、`dto/OrderDetail`、`web/OrderView` ✓ / `OrderDO`、`OrderDto`、`OrderVO` ✗；也别拿 `XxxPOJO` 当类名。项目规范强制后缀时按第一条走项目。
-- **布尔字段不带 `is` 前缀**：字段写 `enabled` ✓ / `isEnabled` ✗——后者配 Lombok `@Data` 生成的 getter 与字段名对不上，会撞 Jackson 与 Spring 的参数绑定。查询方法才用 `is` / `has` / `can` / `should` 开头。
+- **布尔字段默认裸名，不带 `is`**：`enabled` ✓ / `isEnabled` ✗——字段写成 `isX` 时 Lombok `@Data` 生成的 getter 是 `isX()`，而 bean 内省推出来的属性名是 `x`，Jackson 序列化与 Spring 参数绑定的名字会错位。裸名不能用的场合改用 **`has` / `can`**：撞数据库保留字（`order`、`group`、`check`、`default`、`current` 这类不能直接当列名的词），或同类里已有同名概念要区分——`hasPermission`、`canRetry` ✓。**`is` 不在逃生口里**，它只用在查询**方法**名上（`isEnabled()` 作方法名没问题）；`has` / `can` / `should` 方法和字段都可以。
 - **注释只写「为什么」，一行**：直白的循环、判空、名字已经说明自己的方法（`loadClientByClientId`）**不写注释**；发现自己在写复述方法名的 Javadoc，说明该改名，而不是该注释。
 - **不写历史**：「原本是 X，现在改成 Y」、带日期的修复说明、已完成的 `TODO`、注释掉的代码——**一律删**。代码展示现在，git 展示过去。
 - **绕外部缺陷的注释必须点名是谁的缺陷**：JDK / Hibernate / Spring 的已知问题、协议怪癖，要写出被绕开的那个约束，否则下一个人无法判断还需不需要留着。
@@ -62,7 +62,7 @@ metadata:
 
 - [ ] 没有手改排版（缩进 / 换行 / 导包）——交给项目的格式化插件
 - [ ] 类名无 `DO` / `DTO` / `VO` / `POJO` 后缀，角色由包表达（按项目规范保留的除外，并说明依据哪份规范）
-- [ ] 缩写当一个词；布尔字段不带 `is`
+- [ ] 缩写当一个词；布尔字段裸名，裸名不可用时用 `has` / `can`，没有 `isX` 字段
 - [ ] 命名描述值本身，不是序列化形式
 - [ ] 无「原本 / 现在」、无日期、无已完成 `TODO`、无注释掉的代码
 - [ ] 超一行的字面量是文本块；一行的仍是普通串
