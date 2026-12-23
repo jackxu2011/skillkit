@@ -22,7 +22,7 @@ skills/<skill-name>/            # 产品技能，一个 skill 一个目录，内
 skills.sh.json                    # skills.sh 的分组清单，只列 skills/ 下的产品技能
 ```
 
-**目录名 = frontmatter 的 `name`**（字符与长度约束见下表 `name` 行）。`.agents/skills/` 下的是给这个项目自己用的，不随产品分发，README 的技能清单里不列。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`。
+**目录名 = frontmatter 的 `name`**（字符与长度约束见下表 `name` 行）。`.agents/skills/` 下的是给这个项目自己用的，不随产品分发，README 的技能清单里不列。当前 skill：`database-design-standards`、`ui-feature-spec`、`git-commit`、`openspec-usage`、`subagent-dispatch`、`java-runtime-pitfalls`。
 
 ## skill 的编写约定
 
