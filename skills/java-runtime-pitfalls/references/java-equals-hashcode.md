@@ -1,4 +1,4 @@
-# equals / hashCode 陷阱
+# equals / hashCode 与装箱陷阱
 
 ## 核心契约
 
@@ -113,7 +113,33 @@ a.equals(b);  // true
 
 **修复**：包装类型一律用 `.equals()` 或 `Objects.equals()`。最佳实践是 **POJO 字段一律用包装类型**（避免基本类型默认 0 导致语义模糊），但**比较时用 equals**。
 
-## 6. `String.intern()` 和字符串字面量
+## 6. 三目运算符抛 NPE——两侧类型不一致触发拆箱
+
+**症状**：
+
+```java
+Map<String, Integer> scores = new HashMap<>();
+Integer v = scores.containsKey("k") ? scores.get("k") : 0;   // ✗ NPE，栈顶就在这一行
+int total = flag ? boxA : boxB;                              // ✗ boxA / boxB 有一个是 null
+```
+
+判空明明写了，还是 `NullPointerException`。
+
+**原因**：
+
+- 三目的两个操作数**一个是包装类型、一个是基本类型**时，整个表达式的类型按 JLS 15.25 被定为**基本类型**，于是包装那一侧被自动拆箱——`scores.get("k")` 返回 `null`（key 不存在，或值本身就存了 `null`）拆箱即 NPE。`containsKey` 只决定走哪一支，不保证那支不是 `null`。
+- 同族：表达式类型是包装、接收变量是基本类型（`int total = flag ? boxA : boxB;`），赋值时同样拆箱。
+
+**修复**：让两侧类型一致，或绕开三目。
+
+```java
+Integer v = Objects.requireNonNullElse(scores.get("k"), 0);  // JDK 9+
+Integer v = scores.get("k") != null ? scores.get("k") : 0;   // 两支都按 Integer 读
+```
+
+**注意**：会拆箱的不只三目——`>` `<` `+` 这类关系与算术运算符同样拆（`Integer n = null; n > 0` 一样 NPE）。但 `==` 比较两个包装类型**不拆箱**，走引用比较，那是上面 §5 的坑。
+
+## 7. `String.intern()` 和字符串字面量
 
 ```java
 String a = "abc";
@@ -124,13 +150,13 @@ a == b.intern();   // true
 
 **结论**：字符串比较**永远**用 `.equals()`。`==` 只用来判断"是不是同一引用"。
 
-## 7. `WeakHashMap` / `IdentityHashMap` 的语义差别
+## 8. `WeakHashMap` / `IdentityHashMap` 的语义差别
 
 `WeakHashMap` 的 key 是弱引用，但 **value 是强引用** —— 如果 value 间接引用了 key，key 永远 GC 不掉。
 
 `IdentityHashMap` 用 `==` 比较，不是 `.equals()` —— 与 `HashMap` 行为完全不同。
 
-## 8. 比较器一致性
+## 9. 比较器一致性
 
 `Comparator.compare` 必须满足：
 
@@ -157,4 +183,5 @@ Comparator.comparing(User::getName).thenComparing(User::getId)
 - [ ] equals 用的字段会不会被修改？该对象会进 Map/Set 吗？
 - [ ] record 自动生成的 equals 是不是包含了不该参与比较的字段？
 - [ ] Long / Integer 用 `==` 而不是 `.equals()` 比了吗？
+- [ ] 三目 / 算术表达式两侧有没有混用包装与基本类型（混用即拆箱，`null` 就 NPE）？
 - [ ] `TreeSet` 的 Comparator 是不是漏了 secondary key？

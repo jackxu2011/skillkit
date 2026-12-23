@@ -202,6 +202,21 @@ private String rawPassword;  // 只接收、不出现在响应里
 public class UserDto { ... }
 ```
 
+## 8. 元旦前后的日期差一整年——pattern 里用了大写 `Y`
+
+**症状**：`2027-01-01` 格式化出来是 `2026-01-01`，`MM-dd` 部分完全正常。全年绝大多数日子都对，只在 1 月初 / 12 月末那几天错，所以单测和日常自测都撞不到。
+
+```java
+@JsonFormat(pattern = "YYYY-MM-dd")           // ✗
+String s = LocalDate.now().format(DateTimeFormatter.ofPattern("YYYY-MM-dd"));  // ✗
+```
+
+**原因**：`Y` / `YYYY` 是 **week-based-year**（ISO-8601 周年份），不是日历年份。ISO 的一周从周一开始、可能跨月跨年，元旦那几天所属的那一周常常还归在上一年，于是 `YYYY` 输出上一年。`DateTimeFormatter`、`SimpleDateFormat`、`@JsonFormat` 走的是同一套 pattern 字母，所以**这不是 Jackson 独有的坑**，只是序列化时最容易被人看见。
+
+**修复**：日期 pattern 的年份一律小写——`yyyy-MM-dd`、`yyyy-MM-dd HH:mm:ss`。同一行里顺手核对另一处大小写：小写 `hh` 是 12 小时制（下午会输出 `01:30`），24 小时制要写 `HH`。
+
+**注意**：真要 ISO 周历（`2026-W53-1` 这类）才该用 `YYYY`，并在那行写注释说明依据；除此之外按笔误处理。数据已经写进库的话，改 pattern 只修将来，历史值要单独核对年末那批。
+
 ## 自检清单
 
 - [ ] 标识符 `Long`（主键 / `*_id` / 订单号 / 外部流水号）与 `BigInteger` 是否序列化为 string？（雪花 ID、订单号、用户 ID）

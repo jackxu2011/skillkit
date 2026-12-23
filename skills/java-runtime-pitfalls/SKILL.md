@@ -1,6 +1,6 @@
 ---
 name: java-runtime-pitfalls
-description: Java 运行时陷阱速查（Spring / JVM / MySQL / MyBatis-Plus），每条按「症状 → 原因 → 修复」写，覆盖注解静默失效（事务·AOP·异步·缓存·调度）、Bean 生命周期与注入时序、配置与自动配置的装配优先级、并发与集合误用、equals/hashCode 契约、OOM 与 GC、索引失效与锁、持久层行为（字段没更新、审计不自动填、分页被忽略、逻辑删除撞唯一约束）、Jackson 序列化（Long 精度、时间格式与时区）。Use when 排查「代码看着对、行为不对」：注解没生效、事务不回滚、注入进来是 null、改了配置没反应或值被别处盖掉、数据没落库或删掉后建不回来、异步与定时任务没按预期执行（仍同步、互相排队、上下文丢失）、线程池打满或死锁、内存一直涨、启动即崩、升级依赖后起不来、返回的数值或时间不对、SQL 没走索引、分页参数被忽略；用户只报现象、连「事务」「序列化」「自动配置」都没提时也算。不覆盖：代码该怎么写的规约（命名、集合与并发用法、日志规约）→ 编码规范类 skill；框架类的方法签名与源码事实 → 对应库官方文档；前端、移动端、非 JVM 语言。
+description: Java 运行时陷阱速查（Spring / JVM / MySQL / MyBatis-Plus），每条按「症状 → 原因 → 修复」写，覆盖注解静默失效（事务·AOP·异步·缓存·调度）、Bean 生命周期与注入时序、配置与自动配置的装配优先级、并发与集合误用、equals/hashCode 契约、OOM 与 GC、索引失效与锁、持久层行为（字段没更新、审计不自动填、分页被忽略、逻辑删除撞唯一约束）、Jackson 序列化（Long 精度、时间格式与时区）。Use when 排查「代码看着对、行为不对」：注解没生效、事务不回滚、注入进来是 null、改了配置没反应或值被别处盖掉、数据没落库或删掉后建不回来、异步与定时任务没按预期执行（仍同步、互相排队、上下文丢失）、线程池打满或死锁、内存一直涨、启动即崩、升级依赖后起不来、返回的数值不对或时间差一年、三目表达式抛 NPE、SQL 没走索引、分页参数被忽略；用户只报现象、连「事务」「序列化」「自动配置」都没提时也算。不覆盖：代码该怎么写的规约（命名、集合与并发用法、日志规约）→ 编码规范类 skill；框架类的方法签名与源码事实 → 对应库官方文档；前端、移动端、非 JVM 语言。
 metadata:
   version: "1.0.0"
 ---
@@ -40,11 +40,11 @@ metadata:
 | 升级依赖后启动即 `NoClassDefFoundError` / 没用某个库却报它的类缺失 / 崩栈落在 `getDeclaredMethods` / 自动配置该退避却没退避 / `spring.autoconfigure.exclude` 写了不生效（被测试属性顶掉） | [references/spring-autoconfiguration.md](references/spring-autoconfiguration.md) |
 | `HashMap` 并发丢数据 / 死循环占满 CPU / `ConcurrentHashMap` 的 `containsKey + put` / `ThreadLocal` 泄漏 / DCL 单例 / `volatile` 计数照丢 / `synchronized` 锁不住 / 线程池堆任务不拒绝 / `Future.get()` 卡死 | [references/java-concurrency.md](references/java-concurrency.md) |
 | `ConcurrentModificationException` / foreach 里删元素 / `Arrays.asList`·`List.of` 改不动 / `subList` 之后报错 / `Collectors.toMap` 重复 key 或 NPE / `Stream.toList()` 返回的不能改 / enum 当 key | [references/java-collection.md](references/java-collection.md) |
-| `HashSet.contains` 是 false / 相同对象被重复存 / `@Data` 没比父类字段 / 改过字段后从 Set 里删不掉 / `Long` 用 `==` 比 / `TreeSet` 把数据当重复吃了 | [references/java-equals-hashcode.md](references/java-equals-hashcode.md) |
+| `HashSet.contains` 是 false / 相同对象被重复存 / `@Data` 没比父类字段 / 改过字段后从 Set 里删不掉 / `Long` 用 `==` 比 / `TreeSet` 把数据当重复吃了 / 一行明明判了空的三目抛 NPE / 包装与基本类型混用 | [references/java-equals-hashcode.md](references/java-equals-hashcode.md) |
 | OOM（heap / Metaspace / Direct buffer）/ RSS 远高于 `-Xmx` / Full GC 频繁 / 容器里被 OOMKilled 但堆没满 / GC 怎么选 / 启动慢 / `unable to create new native thread` | [references/jvm-memory.md](references/jvm-memory.md) |
 | 有索引却全表扫 / 函数包住列 / 字符串列传了数字 / 联合索引顺序 / `LIKE '%x'` / `OR` 之后索引没用了 / 大 offset 分页慢 / `UPDATE` 锁等待或死锁 / 隔离级别 RR 还是 RC | [references/mysql-pitfalls.md](references/mysql-pitfalls.md) |
 | 逻辑删除后同名建不回来 / `updateById` 某字段没更新 / 条件传 null 反而查不到 / `or()` 的优先级 / 审计字段没自动填 / 分页参数被忽略 / `selectBatchIds` 返回顺序 / 主键策略选错 | [references/mybatis-plus.md](references/mybatis-plus.md) |
-| 前端拿到的 ID 末尾变 0 / 雪花 ID 精度丢失 / 时间是数组或差 8 小时 / `@JsonFormat` 越改越歪 / 实体双向引用 `StackOverflowError` / 金额输出成 `1E+2` / 前端多传一个字段就报错 / `@JsonIgnore` 加了没用 | [references/json-serialization.md](references/json-serialization.md) |
+| 前端拿到的 ID 末尾变 0 / 雪花 ID 精度丢失 / 时间是数组或差 8 小时 / 元旦前后的日期差一整年 / `@JsonFormat` 越改越歪 / 实体双向引用 `StackOverflowError` / 金额输出成 `1E+2` / 前端多传一个字段就报错 / `@JsonIgnore` 加了没用 | [references/json-serialization.md](references/json-serialization.md) |
 
 ## 产出前自检
 
