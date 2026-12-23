@@ -11,6 +11,15 @@
       ]
     },
     {
+      "title": "Java 工程规范",
+      "description": "Java 后端工程的写法与结构约定：Google Java Style 口径的取名与 POJO 后缀、注释、日志、异常、集合与 null 安全、`record` / Lombok 取舍；Web / Service / Manager / DAL 四层分工、框架 SPI 实现的落点、模块拆分时机与搬包流程；REST 契约的响应与错误体形状（不做统一包体、RFC 7807 + 稳定 `code`、`errors` 数组、分页只 `total` + `items`、无 `PATCH`）。三份都是「从零定时的默认口径 + 项目已定规范优先」，冲突处以项目规范为准。",
+      "skills": [
+        "java-style",
+        "java-layering",
+        "rest-api-standards"
+      ]
+    },
+    {
       "title": "运行时排查",
       "description": "「代码看着对、行为不对」的症状速查：Spring 注解静默失效、事务与 Bean 生命周期、配置与自动配置装配、并发与集合误用、JVM 内存与 GC、MySQL 索引失效与锁、MyBatis-Plus 持久层行为、Jackson 序列化精度与时区。每条按症状 → 原因 → 修复写，SKILL.md 只做索引，细则按主题拆在 references/ 下按需加载。",
       "skills": [
