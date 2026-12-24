@@ -10,6 +10,7 @@
 | skill | 管什么 | 明确不管 |
 |---|---|---|
 | [database-design-standards](skills/database-design-standards/SKILL.md) | 库 / 表 / 字段 / 索引 / 约束命名、跨库保留字与撞名排查、SQL 脚本格式、统一字段、字符集、数仓分层、变更脚本版本号 | 业务字段的类型选择（VARCHAR / BIGINT 等）、数据建模（范式 / 分库分表） |
+| [flyway-migrations](skills/flyway-migrations/SKILL.md) | Flyway 数据库版本管理的使用说明：接入依赖（含 Spring Boot 4 的 starter 与方言模块拆分、属性改名）、`{vendor}` 切目录、`V__` / `R__` 语义与版本号取号、已有非空库的 baseline 与历史表隔离、迁移 / 开发 / 测试数据的目录摆放与可重入写法、按「症状 → 原因 → 修复」排查 | 表与字段命名与 SQL 格式（`database-design-standards`）、业务字段的类型选择、MyBatis mapper 的方言目录、发布流程与脚本指纹清单 |
 | [ui-feature-spec](skills/ui-feature-spec/SKILL.md) | 从 UI 效果图 / 截图 / 原型提取页面功能结构，产出可交付开发的功能规格 Markdown（多张图合并成一份） | API 契约、表结构、代码，视觉 / 配色 / 组件选型评审 |
 | [subagent-dispatch](skills/subagent-dispatch/SKILL.md) | 子代理的派发与巡查：派前 git 与并行形态、`model` 传法、brief 写成自包含、卡住的四形态定性、交付后复核 | 编码 / 测试规范本身（留给子代理自带的规范类 skill）、Workflow 编排脚本的编写 |
 | [git-commit](skills/git-commit/SKILL.md) | 按 Conventional Commits 建 commit（同一请求含推送意图时追加 `git push`），从「要提交什么」的意图 + diff 组织 message | 单独的 push 不触发；参数是意图说明，不原样当 message 用 |
@@ -43,7 +44,7 @@ skill 名 = 目录名，全小写连字符，并与 frontmatter 的 `name` 一�
 ## 安装到智能体
 
 ```bash
-# 本仓库 9 个产品技能一次装齐（用户级）
+# 本仓库 10 个产品技能一次装齐（用户级）
 # --exclude 别省：CLI 也会扫 .agents/skills/，只写 -s '*' 会把本项目自用技能
 # （skill-authoring）一并装到全局；新增自用技能时同步追加到 --exclude
 pnx skills@latest add jackxu2011/skillkit -g -s '*' --exclude skill-authoring -a claude-code universal
