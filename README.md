@@ -19,6 +19,7 @@
 | [java-style](skills/java-style/SKILL.md) | Java 风格约定（Google Java Style 口径）：取名与 POJO 后缀、注释该不该写、长文本用文本块、日志级别与禁记内容、异常与 try-with-resources、集合、`Optional` 与 null 注解、`record` / Lombok 取舍、测试数据基准 | 代码排版（交给项目的格式化插件）、类归属哪个包与模块拆分、运行时行为排查 |
 | [java-layering](skills/java-layering/SKILL.md) | Java 分层与包结构：入口 / 编排 / 出站三种角色、出站按失败模型分 `dal`（存储）与 `remote`（非存储）、框架 SPI 的归包判据、什么时候才该加领域层（信号计数）、每加一种对象要指得出边界差异、横向按业务域拆模块与契约独立发布、用 enforcer / ArchUnit 把分层卡住、搬包的重构流程 | 类名与注释写法、HTTP 接口契约、表与字段设计 |
 | [rest-api-standards](skills/rest-api-standards/SKILL.md) | REST API 契约：成功响应不做统一包体、错误体走 RFC 7807 + 稳定 `code`、校验失败回 `errors` 数组、跟踪走 `X-Request-Id` 头、分页只 `total` + `items`、更新一律 `PUT`（无 `PATCH`）、单一值变更走子资源 `PUT`、协议管辖端点照协议 | 包结构与代码写法、表与字段命名、「契约定了但返回不对」的运行时排查 |
+| [osv-scanner](skills/osv-scanner/SKILL.md) | 用 osv-scanner 做依赖漏洞（SCA）扫描的完整链路：安装与 v1/v2 命令差异、按项目栈识别可扫的锁文件、monorepo 递归、Maven 传递解析与私有仓、Go 调用分析、容器镜像扫描、`osv-scanner.toml` 误报忽略、`fix` 修复边界、退出码与 JSON 结构、分级报告与 CI 门禁（附 `scripts/osv-triage.py`） | 源码级 SAST 与代码审计、操作系统 / 基础镜像的补丁排期、密钥与凭证泄露检测、CVE 的业务处置优先级 |
 
 ## 目录结构
 
@@ -44,7 +45,7 @@ skill 名 = 目录名，全小写连字符，并与 frontmatter 的 `name` 一�
 ## 安装到智能体
 
 ```bash
-# 本仓库 10 个产品技能一次装齐（用户级）
+# 本仓库 11 个产品技能一次装齐（用户级）
 # --exclude 别省：CLI 也会扫 .agents/skills/，只写 -s '*' 会把本项目自用技能
 # （skill-authoring）一并装到全局；新增自用技能时同步追加到 --exclude
 pnx skills@latest add jackxu2011/skillkit -g -s '*' --exclude skill-authoring -a claude-code universal

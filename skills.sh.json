@@ -35,6 +35,13 @@
         "openspec-usage",
         "subagent-dispatch"
       ]
+    },
+    {
+      "title": "依赖与供应链安全",
+      "description": "第三方依赖的已知漏洞扫描与收口，产品技能 `osv-scanner`：v2 命令面与 v1 的差异（含退出码 128 不等于「无漏洞」）、按项目栈识别可扫的锁文件与 manifest、monorepo 递归与 `.gitignore` 边界、Maven 传递解析与私有 registry、Go 调用分析的两套口径、容器镜像扫描、`osv-scanner.toml` 的忽略与到期日、`fix` 三种策略与它「直接改文件」的边界、JSON 结构与报告模板、CI 门禁与 SARIF。附 `scripts/osv-triage.py` 把扫描 JSON 压成分级清单。",
+      "skills": [
+        "osv-scanner"
+      ]
     }
   ]
 }
