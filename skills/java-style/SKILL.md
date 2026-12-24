@@ -1,6 +1,6 @@
 ---
 name: java-style
-description: Java 风格约定（Google Java Style 口径，管格式化插件修不了的那部分）：类 / 方法 / 字段 / 常量取名、POJO 要不要带 Dto·VO·DO 后缀、注释该不该写怎么写、长文本用文本块、日志级别与禁记内容、异常与 try-with-resources、集合与泛型、字面量该不该提成枚举或常量、POJO 字段用包装类型、null 安全、Lombok 与 record 的取舍、测试数据基准怎么加。Use when 问取名或命名是否合规、给类型挑名字、判断某行注释留不留、问日志记什么级别、`Optional` 能不能当参数或字段、实体类用 `@Data` 还是 `record`、异常该不该包成受检、集合该返回 `null` 还是空集合、`@NullMarked` 放哪、`if (status == 2)` 这种裸字面量能不能写、循环里逐条查库要不要改成批量、DTO 字段写 `int` 还是 `Integer`、这名字是不是拼音混拼、要往测试基准数据加行；即使没提「规范」「风格」，只说「这个类叫 OrderDO 行不行」「这处要不要写注释」也算。不定义代码格式（缩进、换行、列宽、导包交给项目的格式化插件自动处理，格式配置不归本技能），不讲类该归属哪个包与模块怎么拆，也不排查「代码看着对、行为不对」的运行时故障。
+description: Java 风格约定（Google Java Style 口径，管格式化插件修不了的那部分）：类 / 方法 / 字段 / 常量取名、POJO 要不要带 Dto·VO·DO 后缀、注释该不该写怎么写、长文本用文本块、日志级别与禁记内容、异常与 try-with-resources、集合与泛型、方法参数过多怎么收成参数对象、字面量该不该提成枚举或常量、POJO 字段用包装类型、null 安全、Lombok 与 record 的取舍、测试数据基准怎么加。Use when 问取名或命名是否合规、给类型挑名字、判断某行注释留不留、问日志记什么级别、`Optional` 能不能当参数或字段、方法参数攒到四五个要不要包一层参数对象、实体类用 `@Data` 还是 `record`、异常该不该包成受检、集合该返回 `null` 还是空集合、`@NullMarked` 放哪、`if (status == 2)` 这种裸字面量能不能写、循环里逐条查库要不要改成批量、DTO 字段写 `int` 还是 `Integer`、这名字是不是拼音混拼、要往测试基准数据加行；即使没提「规范」「风格」，只说「这个类叫 OrderDO 行不行」「这处要不要写注释」也算。不定义代码格式（缩进、换行、列宽、导包交给项目的格式化插件自动处理，格式配置不归本技能），不讲类该归属哪个包与模块怎么拆，也不排查「代码看着对、行为不对」的运行时故障。
 metadata:
   version: "1.0.0"
 ---
@@ -55,6 +55,7 @@ metadata:
 - **不改你不拥有的集合**：内部构造、外部可能改的返回值，用 `List.copyOf(...)` / `Map.copyOf(...)`（或 `Collections.unmodifiable…`）交出去。
 - **不在循环里逐条发 SQL**：`for` 里一条条 `selectById(id)` 是 N 次网络往返加 N 次解析，改成一次 `IN` 批量查、批量写，再在内存里按 key 分组对回去。豁免只有一种：每条**必须**是独立事务（逐条提交、单条失败不影响已提交的），且条数固定不随输入增长——保留循环时在旁边写一行说明为什么不能批量。
 - **`Optional` 只当返回类型**：不作参数类型、不作字段类型、不包集合。「可能没有结果」返回 `Optional<T>`，「可能是空列表」直接返回空集合而不是 `Optional<List<T>>`；`get()` 之前必须先判 `isPresent()`，或改用 `orElse` / `orElseThrow` / `map` / `flatMap`。
+- **方法参数超过 3 个就收成一个参数对象**：`listOrders(clientId, status, keyword, sort)` ✗ / `listOrders(new OrderListQuery(clientId, status, keyword, sort))` ✓。参数对象用 `record`（不可变、`equals` / `toString` 白送），名字带用途（`XxxQuery` / `XxxCommand` / `XxxOptions`），放调用方可见的包，角色由包表达、不加 `Dto` 后缀。**先问这几个参数是不是同一件事**：同一次查询的条件、同一个动作的入参才收；互不相干的一堆参数（`id` 加租户、开关、语言）是**方法该拆的信号**，先拆方法——拿对象把混乱包起来只是把可读性问题搬了个家。豁免：`@Override` 与框架回调的签名改不了，照原样写；`private` 小工具方法不值得为它单开一个类。
 - **nullability 注解一套到底**：选 JSpecify 就全用 JSpecify，不混 JSR-305、`org.springframework.lang.Nullable`、JetBrains 那套；项目已选定别的体系就沿用项目的。放哪、和可空列怎么对上见 [references/null-safety.md](references/null-safety.md)。
 - **数据对象用 `record`、实体用 `@Data`**，`@Builder` 与相等性的取舍见 [references/lombok-records.md](references/lombok-records.md)。
 
@@ -86,6 +87,7 @@ metadata:
 - [ ] `Optional` 没出现在参数 / 字段位置；没有未判空的 `get()`
 - [ ] nullability 注解只用一套
 - [ ] DTO 是 `record`、实体是 `@Data`、`@Builder` 只在构造参数 >4 时用；POJO 字段是包装类型，没有 `int` / `long` / `boolean` 字段
+- [ ] 没有超过 3 个参数的新方法（`@Override` / 框架签名除外）；参数对象是 `record`、名字带用途、字段都用得上，没有拿它代替拆方法
 
 ## 索引
 
