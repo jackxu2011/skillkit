@@ -49,6 +49,7 @@ find . \( -name node_modules -o -name .git -o -name target -o -name build -o -na
 | 只有 `pom.xml` / `requirements.txt`，没有 lockfile | 能扫，但报告里**必须标**「版本来自 manifest，可能与实际安装版本不符」。Python 先 `uv pip freeze > requirements.pinned.txt` 或 `poetry export -o requirements.txt` 再扫 |
 | 有 lockfile + 有 `node_modules` | 正常扫；`node_modules` 不参与源码扫描（结果以 lockfile 为准），别因为它在就重复计数 |
 | 多个不同生态的锁文件（monorepo） | 一条 `-r` 全扫，报告按 `source`（来源文件）分组，不要合并成一个总数 |
+| 一堆 `pom.xml`（Maven 多模块） | 一条 `-r` **不等于**扫全了 reactor，先读「多模块（reactor）」小节定口径，通常要先生成 BOM 再 `-L` |
 | 什么都搜不到 | 这个仓库没有可扫的依赖声明。如实说明并停手；退出码会是 128，不要写成「未发现漏洞」 |
 | 只有已构建产物（jar / 镜像 / `node_modules`） | 源码扫不出来，改走 `scan image`（镜像）或对 jar 做制品扫描 |
 
@@ -81,12 +82,44 @@ find . \( -name node_modules -o -name .git -o -name target -o -name build -o -na
 - 默认走 deps.dev 的解析库算整个依赖图 → 需要联网；`Total N packages` 会明显多于 pom 里声明的直接依赖数
 - `--no-resolve`：关掉传递解析，只看直接声明。**对账别的工具时先关它**，否则数量差好几倍会被当成误报
 - `--data-source=native`：不查 deps.dev，改从 Maven Central 取元数据
-- `--maven-registry=<url>`：私有仓 / 镜像（配 `--data-source=native` 一起用），例 `--maven-registry=https://repo.maven.apache.org/maven2/`
+- `--maven-registry=<url>`：私有仓 / 镜像（配 `--data-source=native` 一起用），例 `--maven-registry=https://repo.maven.apache.org/maven2/`。**实测它是替换中央仓、不是往中央仓上追加**——指到一个只放内部制品的地址，公共依赖会全部 404，所以只能指向代理了中央仓的那个地址
 - `--maven-fix-management`：`fix` 时连 `<dependencyManagement>` 里那些没进解析图的依赖一起修
 - 已知限制：**test 依赖不进解析出的依赖图**（测试作用域的漏洞扫不出来）；Gradle 侧 profile 支持有限，`settings.xml` 里的加密值读不了
 - 会打这句警告，属正常，不用处理，但要在报告里说明「依赖图由 deps.dev 计算」：
   `Warning: enricher transitivedependency/pomxml may be risky when run on untrusted artifacts.`
 - Gradle 要拿可扫的锁文件：开 `dependencyResolutionManagement { lockAllConfigurations() }` 生成 `gradle.lockfile`（格式 `group:artifact:version=configurations`），实测能被识别并解出包
+
+### 多模块（reactor）：`-r` 不等于扫全了
+
+扫描按**文件系统**走，一个 `pom.xml` 一个 source，**parent 没有特殊地位**（v2.8.1 实测，`parent + child` 两模块树）：
+
+- 只给 parent（`-L pom.xml`）→ 只报 parent 自己 `<dependencies>` 里的坐标，子模块声明的依赖**一条都不出**
+- `-r` 从仓库根扫 → 每个 `pom.xml` 各成一个 source，并且**会沿 `<parent>` 继承**父 pom 的真实 `<dependencies>`（父 pom 在同一棵树里即可，`child/pom.xml` 的包列表里会带上父 pom 那几条）
+- `<modules>` 清单**不参与**：没列进去的目录里的 `pom.xml` 照样被扫到
+- `<dependencyManagement>` 里没被任何模块真正引用的坐标**不进结果**（这是正确行为，不必补）
+- 父 pom 只在私服、不在源码树里 → 它的 `<dependencies>` **不会被继承**，且静默（实测这种模块自身再没有别的依赖时直接退出码 128）
+
+真正的死穴在传递解析：**模块依赖兄弟模块（未发布的产物 / `-SNAPSHOT`）时 deps.dev 查不到该坐标，于是该模块整棵传递依赖图被丢弃**，只剩它自己直接声明的那几条：
+
+```text
+Error running transitivedependency/pomxml enricher: failed resolution for .../app/pom.xml:
+  failed resolving {Maven:com.acme:app[Concrete:1.0.0] {}}: version Maven:com.acme:core[Concrete:1.0.0]: not found
+```
+
+**退出码仍是 1，不报错**，只在 stderr 留上面这一行。实测 `parent + core + app`（app 依赖 core、core 依赖 commons-collections 与 commons-io）：pom 口径下 `app/pom.xml` 这个 source 只有它自己直接声明的那 1 个包，core 带进来的两个包全不见；把 app 对 core 的依赖换成已发布的坐标重扫，传递依赖立刻回来。内部模块越多，这条路的漏报越接近按模块数成比例 —— 所以多模块项目**不要把 pom 口径当交付结论**。
+
+要交付就用 Maven 自己解析出来的结果，扫 CycloneDX BOM：
+
+```bash
+mvn -B -DskipTests org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
+osv-scanner scan source -L target/bom.json --format json --output-file scan.json
+```
+
+- 干净的树也能直接跑这条 goal，不必先 `package`（实测）。父 POM 已把该插件连同版本管进 `pluginManagement` 时可省版本号写 `mvn -B -DskipTests cyclonedx:makeAggregateBom`；**没管理就显式带版本，别猜 `@latest`**
+- 只要一份总表 → 根上的 `target/bom.json`（aggregate 已把各模块的图并进来，实测含经兄弟模块带进来的传递依赖，且内部模块自身作为组件被 OSV 静默跳过、不产生噪声）。要「哪个模块引入的」归属 → 用绑在 `package` 阶段的 `makeBom`，逐模块各出一份 `*/target/bom.json`，多个 `-L` 一次传。**两种口径别混扫**，同一漏洞会重复计数
+- `target/` 通常被 `.gitignore` 排除 → `-r` **看不见** BOM，必须显式 `-L`；反过来 `target/` 没被 ignore 时 `-r` 会把 `pom.xml` + `bom.json` + `bom.xml` 各算一份（实测同一漏洞出现 3 遍：`core/pom.xml`、`target/bom.json`、`target/bom.xml` 各一份）。所以别对构建过的 Maven 树加 `--no-ignore`
+- 换口径不改名：BOM 与 pom 两条路报出来的包名都是 `group:artifact`，可以直接对数
+- 不管走哪条口径，报告都要按（包名, 版本）去重：osv-scanner **跨 source 不去重**（实测多模块 pom 扫描 5 条包记录只对应 3 个不同的包），逐模块扫多份 BOM 时同样会重复
 
 ## Go
 
