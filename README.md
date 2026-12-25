@@ -71,7 +71,7 @@ cp -R skills/ui-feature-spec <your-project>/.claude/skills/   # 项目级，可�
 2. `description` 三段齐全才算写完——它决定 skill 会不会在该触发的时候触发
 3. 细则拆进 `references/`，按主题一文件；SKILL.md 里给「文件 + 锚点」
 4. 与其它 skill 有**真实**职责重叠或易混淆边界时，在 SKILL.md 末尾补「与其它 skill 的边界」两列表；没有重叠不写
-5. `metadata.version` 现阶段统一保持 `1.0.0`，第一次正式推送之后才开始按 SemVer bump
+5. `metadata.version` 随内容改动按 SemVer bump（`fix` → patch、`feat` → minor、破坏性变更 → major），不改内容不 bump；2026-12-25 之前的 `1.0.0` 不追溯补
 6. 提交流程见下节，提交前按 [AGENTS.md 的校验点](AGENTS.md#修改-skill-时的校验点)逐条过
 
 ## 没有构建 / 测试
